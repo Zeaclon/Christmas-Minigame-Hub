@@ -48,6 +48,7 @@
       const left=Math.max(0,Math.ceil((game.questionStartedAt+game.duration*1000-Date.now())/1000));
       $("timerValue").textContent=left;
       $("timerRing").classList.toggle("urgent",left<=2);
+      if(left<=3&&left>0&&left!==lastTick){lastTick=left;playCue("tick");}
     };
     update();countdown=setInterval(update,100);
   }
