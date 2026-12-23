@@ -196,7 +196,9 @@ function startTurn() {
 function startSelectedGame(gameId) {
   clearTurnTimers();
   game = { ...newGame(), status: "playing", id: gameId, name: GAMES[gameId].name, phase: "question", round: 0, turnOrder: onlinePlayers().map(p => p.id), turnIndex: -1, duration: GAMES[gameId].duration };
-  if (gameId === "how-jolly-are-you") {\n    game.phase = "jolly"; game.jollySubmitted = []; game.jollyScores = {}; game.activePlayerId = null; game.question = "How Jolly Are You?"; saveState(); broadcast(); return;\n  }\n  if (gameId === "family-feud") {
+  if (gameId === "how-jolly-are-you") {
+    game.phase = "jolly"; game.jollySubmitted = []; game.jollyScores = {}; game.activePlayerId = null; game.question = "How Jolly Are You?"; saveState(); broadcast(); return;
+  }\n  if (gameId === "family-feud") {
     game.feudQuestionNumber = 0; game.revealedAnswers = [];
     const first = onlinePlayers()[0];
     if (first) { game.activePlayerId=first.id; game.turnIndex=game.turnOrder.indexOf(first.id); game.round=1; game.phase="reading"; game.question=FEUD_BOARDS[0].question; game.duration=30; saveState(); broadcast(); }
@@ -268,7 +270,9 @@ io.on("connection", socket => {
     player.name = nextName; player.avatar = avatar;
     saveState(); broadcast(); socket.emit("profile:saved");
   });
-  socket.on("player:jolly-submit", ({ answers } = {}) => {\n    if (game.status !== "playing" || game.id !== "how-jolly-are-you") return;\n    const player = findPlayer(socket); if (!player) return socket.emit("action:error", "Reconnect before submitting.");\n    game.jollySubmitted = game.jollySubmitted || []; if (game.jollySubmitted.includes(player.id)) return socket.emit("action:error", "You have already submitted your jolly score.");\n    if (!Array.isArray(answers) || answers.length !== JOLLY_QUESTIONS.reduce((n, group) => n + group.items.length, 0) || answers.some(value => typeof value !== "boolean")) return socket.emit("action:error", "Please answer every statement before submitting.");\n    let total = 0, cursor = 0; for (const group of JOLLY_QUESTIONS) for (const item of group.items) { if (answers[cursor++]) total += group.points; }\n    game.jollySubmitted.push(player.id); game.jollyScores = game.jollyScores || {}; game.jollyScores[player.id] = total; player.score += total;\n    saveState(); broadcast(); socket.emit("jolly:submitted", { points: total });\n  });\n  socket.on("host:transfer", ({ playerId } = {}) => {
+  socket.on("player:jolly-submit", ({ answers } = {}) => {
+    if (game.status !== "playing" || game.id !== "how-jolly-are-you") return;\n    const player = findPlayer(socket); if (!player) return socket.emit("action:error", "Reconnect before submitting.");\n    game.jollySubmitted = game.jollySubmitted || []; if (game.jollySubmitted.includes(player.id)) return socket.emit("action:error", "You have already submitted your jolly score.");\n    if (!Array.isArray(answers) || answers.length !== JOLLY_QUESTIONS.reduce((n, group) => n + group.items.length, 0) || answers.some(value => typeof value !== "boolean")) return socket.emit("action:error", "Please answer every statement before submitting.");\n    let total = 0, cursor = 0; for (const group of JOLLY_QUESTIONS) for (const item of group.items) { if (answers[cursor++]) total += group.points; }\n    game.jollySubmitted.push(player.id); game.jollyScores = game.jollyScores || {}; game.jollyScores[player.id] = total; player.score += total;\n    saveState(); broadcast(); socket.emit("jolly:submitted", { points: total });
+  });\n  socket.on("host:transfer", ({ playerId } = {}) => {
     if (!requireHost(socket)) return;
     const target = players.find(p => p.id === playerId && p.online);
     if (!target) return socket.emit("action:error", "That player is not connected.");
