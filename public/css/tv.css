@@ -55,9 +55,9 @@
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:28px;
-  max-width:650px;
-  padding:24px 28px;
+  gap:34px;
+  max-width:760px;
+  padding:28px 32px;
   border:1px solid var(--line);
   border-radius:20px;
   background:linear-gradient(110deg,rgba(25,72,68,.72),rgba(10,40,49,.74));
@@ -75,13 +75,13 @@
 .qr-frame {
   position:relative;
   background:white;
-  padding:9px;
-  border-radius:13px;
+  padding:12px;
+  border-radius:16px;
   flex:none
 }
 .qr-frame img {
-  width:142px;
-  height:142px;
+  width:250px;
+  height:250px;
   display:block
 }
 .qr-corner {
