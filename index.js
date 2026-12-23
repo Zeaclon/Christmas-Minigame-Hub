@@ -219,7 +219,7 @@ function startTurn() {
   for (let step = 1; step <= game.turnOrder.length; step++) {
     const index = (game.turnIndex + step) % game.turnOrder.length;
     const candidate = players.find(p => p.id === game.turnOrder[index]);
-    if (candidate && candidate.online) { game.turnIndex = index; found = candidate; break; }
+    if (candidate) { game.turnIndex = index; found = candidate; break; }
   }
   if (!found) {
     game.phase = "paused"; game.activePlayerId = null; game.questionStartedAt = null;
@@ -236,13 +236,13 @@ function startTurn() {
 }
 function startSelectedGame(gameId) {
   clearTurnTimers();
-  game = { ...newGame(), status: "playing", id: gameId, name: GAMES[gameId].name, phase: "question", round: 0, turnOrder: onlinePlayers().map(p => p.id), turnIndex: -1, duration: GAMES[gameId].duration };
+  game = { ...newGame(), status: "playing", id: gameId, name: GAMES[gameId].name, phase: "question", round: 0, turnOrder: players.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)).map(p => p.id), turnIndex: -1, duration: GAMES[gameId].duration };
   if (gameId === "how-jolly-are-you") {
     game.phase = "jolly"; game.jollySubmitted = []; game.jollyScores = {}; game.activePlayerId = null; game.question = "How Jolly Are You?"; saveState(); broadcast(); return;
   }
   if (gameId === "family-feud") {
     game.feudQuestionNumber = 0; game.revealedAnswers = [];
-    const first = onlinePlayers()[0];
+    const first = players.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))[0];
     if (first) { game.activePlayerId=first.id; game.turnIndex=game.turnOrder.indexOf(first.id); game.round=1; game.phase="reading"; game.question=FEUD_BOARDS[0].question; game.duration=30; saveState(); broadcast(); }
     else startTurn();
   } else if (gameId === "christmas-scattergories") {
@@ -387,18 +387,20 @@ io.on("connection", socket => {
     game.revealedAnswers.push(answerIndex);const player=players.find(p=>p.id===game.activePlayerId);
     if(player)player.score+=answers[answerIndex][1];saveState();broadcast();
   });
-  socket.on("host:feud-pass", () => {
-    if(!requireHost(socket)||game.id!=="family-feud")return;clearTurnTimers();
+  function advanceFeudPlayer() {
     const order=game.turnOrder||[];let found=null;
-    for(let step=1;step<=order.length;step++){const index=(game.turnIndex+step)%order.length;const candidate=players.find(p=>p.id===order[index]&&p.online);if(candidate){game.turnIndex=index;found=candidate;break;}}
+    for(let step=1;step<=order.length;step++){const index=(game.turnIndex+step)%order.length;const candidate=players.find(p=>p.id===order[index]);if(candidate){game.turnIndex=index;found=candidate;break;}}
     game.activePlayerId=found?.id||null;game.phase=found?"reading":"paused";game.questionStartedAt=null;if(found)game.round++;saveState();broadcast();
+  }
+  socket.on("host:feud-pass", () => {
+    if(!requireHost(socket)||game.id!=="family-feud")return;clearTurnTimers();advanceFeudPlayer();
   });
   socket.on("host:feud-next-question", () => {
     if(!requireHost(socket)||game.id!=="family-feud")return;clearTurnTimers();const next=(game.feudQuestionNumber||0)+1;
     if(next>=FEUD_BOARDS.length){game.phase="complete";game.activePlayerId=null;game.questionStartedAt=null;saveState();broadcast();return;}
     game.feudQuestionNumber=next;game.revealedAnswers=[];game.question=FEUD_BOARDS[next].question;game.phase="reading";game.questionStartedAt=null;
     const order=game.turnOrder||[];let nextPlayer=null;
-    for(let step=1;step<=order.length;step++){const index=(game.turnIndex+step)%order.length;const candidate=players.find(p=>p.id===order[index]&&p.online);if(candidate){game.turnIndex=index;nextPlayer=candidate;break;}}
+    for(let step=1;step<=order.length;step++){const index=(game.turnIndex+step)%order.length;const candidate=players.find(p=>p.id===order[index]);if(candidate){game.turnIndex=index;nextPlayer=candidate;break;}}
     game.activePlayerId=nextPlayer?.id||null;
     saveState();broadcast();
   });
@@ -412,7 +414,8 @@ io.on("connection", socket => {
     saveState(); broadcast();
     nextTurnTimer = setTimeout(startTurn, 1800);
   });
-  socket.on("host:next-turn", () => { if (requireHost(socket) && game.status === "playing" && game.id !== "family-feud") startTurn(); });
+  socket.on("host:next-turn", () => { if (!requireHost(socket) || game.status !== "playing") return; clearTurnTimers(); if (game.id === "family-feud") advanceFeudPlayer(); else startTurn(); });
+  socket.on("host:skip-player", () => { if (!requireHost(socket) || game.status !== "playing" || !game.activePlayerId) return; clearTurnTimers(); if (game.id === "family-feud") advanceFeudPlayer(); else startTurn(); });
   socket.on("host:return-lobby", () => {
     if (!requireHost(socket)) return;
     clearTurnTimers(); game = newGame(); saveState(); broadcast();
@@ -447,8 +450,8 @@ io.on("connection", socket => {
       player.online = false; player.lastSeen = Date.now(); saveState(); broadcast();
       if (player.id === hostId) scheduleHostFailover();
       if (game.status === "playing" && game.activePlayerId === player.id) {
-        clearTurnTimers(); game.phase = "paused"; game.activePlayerId = null; saveState(); broadcast();
-        if (onlinePlayers().length) nextTurnTimer = setTimeout(startTurn, 700);
+        // Players remain in the room and keep their turn even if their phone disconnects.
+        // The host can explicitly skip them when the group is ready.
       }
     }
   });
