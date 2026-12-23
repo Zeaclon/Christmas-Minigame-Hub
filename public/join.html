@@ -36,11 +36,15 @@
           <button class="btn-quiet" id="cancelGameButton">Never mind</button>
         </div>
         <div id="hostGameMessage" class="host-note"></div>
+        <div id="fiveSecondHostControls" class="judgement hidden">
+          <div class="eyebrow">5 SECOND RULE · HOST CONTROLS</div><h3>Start when the player is ready</h3>
+          <p class="muted">Give them time to read the prompt. The five-second countdown only begins when you press Start.</p>
+          <div class="feud-host-timer"><button class="btn-primary" id="fiveStartTimerButton">▶ Start 5-second timer</button><button class="btn-quiet" id="fiveResetTimerButton">↻ Restart 5 seconds</button></div>
+        </div>
         <div id="feudHostControls" class="judgement hidden">
           <div class="eyebrow">FAMILY FEUD CONTROL ROOM</div><h3>Survey board controls</h3>
-          <div class="feud-host-timer"><button class="btn-primary" id="feudStartTimerButton">▶ Start 30-second timer</button><button class="btn-quiet" id="feudResetTimerButton">↻ Reset / restart timer</button></div>
           <div class="feud-host-actions"><button class="btn-quiet" id="feudPassButton">Pass to next player</button><button class="btn-quiet" id="feudNextQuestionButton">Next question →</button></div>
-          <p class="muted">Reveal an answer when it is guessed. Its survey points are automatically added to the current player's score.</p>
+          <p class="muted">No timer for Family Feud. Take as long as needed, reveal answers as they are guessed, and award points to the current player.</p>
           <div id="feudAnswerControls" class="feud-answer-controls"></div>
         </div>
         <div id="judgementPanel" class="judgement hidden"><div class="eyebrow">HOW DID THEY GO?</div><h3 id="judgementTitle">Did they get it?</h3><div class="judge-buttons"><button class="btn-correct" id="correctButton">✓ &nbsp; Correct</button><button class="btn-wrong" id="incorrectButton">✕ &nbsp; Not quite</button></div></div>
