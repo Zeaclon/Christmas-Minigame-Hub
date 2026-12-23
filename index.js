@@ -211,7 +211,7 @@ function startSelectedGame(gameId) {
   if (gameId === "family-feud") {
     game.feudQuestionNumber = 0; game.revealedAnswers = [];
     const first = onlinePlayers()[0];
-    if (first) { game.activePlayerId=first.id; game.round=1; game.phase="reading"; game.question=FEUD_BOARDS[0].question; game.duration=30; saveState(); broadcast(); }
+    if (first) { game.activePlayerId=first.id; game.turnIndex=game.turnOrder.indexOf(first.id); game.round=1; game.phase="reading"; game.question=FEUD_BOARDS[0].question; game.duration=30; saveState(); broadcast(); }
     else startTurn();
   } else startTurn();
 }
