@@ -2,6 +2,25 @@
   const socket = io();
   const $ = id => document.getElementById(id);
   const TOKEN_KEY = "christmasLiveToken";
+  const TEXT_SIZE_KEY = "christmasLiveTextSize";
+  const textSizeOptions = ["normal", "large", "extra"];
+  function applyTextSize(size) {
+    const selected = textSizeOptions.includes(size) ? size : "normal";
+    document.documentElement.dataset.textSize = selected;
+    document.querySelectorAll("[data-text-size]").forEach(button => {
+      const active = button.dataset.textSize === selected;
+      button.classList.toggle("selected", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    try { localStorage.setItem(TEXT_SIZE_KEY, selected); } catch {}
+  }
+  document.querySelector(".text-size-control")?.addEventListener("click", event => {
+    const button = event.target.closest("[data-text-size]");
+    if (button) applyTextSize(button.dataset.textSize);
+  });
+  let savedTextSize = "normal";
+  try { savedTextSize = localStorage.getItem(TEXT_SIZE_KEY) || "normal"; } catch {}
+  applyTextSize(savedTextSize);
   let me = null, state = null, timerInterval = null, scatterTimerInterval = null, previousActivePlayerId = null;
   socket.on("connect", () => { const token=localStorage.getItem(TOKEN_KEY); if(token) socket.emit("player:resume",token); });
   socket.on("player:resume-failed", () => { localStorage.removeItem(TOKEN_KEY); me=null; showJoin(); });
