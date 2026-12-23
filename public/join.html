@@ -20,6 +20,39 @@
     <main id="dashboard" class="hidden">
       <section class="profile-strip glass-panel">
         <div class="avatar-orb" id="avatar">🎄</div><div class="profile-copy"><div class="eyebrow" id="playerRole">PLAYER</div><h2 id="playerName">Player</h2><span class="muted" id="playerPresence">You're in the party</span></div><div class="profile-score"><strong id="playerScore">0</strong><span>POINTS</span></div>
+        <button class="profile-edit-trigger" id="editProfileButton" type="button" aria-expanded="false" aria-controls="profileEditor">✎ Edit</button>
+      </section>
+      <section class="profile-editor glass-panel hidden" id="profileEditor">
+        <div class="section-top"><div><div class="eyebrow">MAKE IT YOURS</div><h3>Edit your player profile</h3></div><span class="trophy">✦</span></div>
+        <label for="profileNameInput">DISPLAY NAME</label><input id="profileNameInput" maxlength="24" autocomplete="nickname">
+        <div class="eyebrow avatar-label">CHOOSE YOUR AVATAR</div><div class="avatar-picker" id="avatarPicker">
+          <button type="button" class="avatar-option" data-avatar="🎄" aria-label="Choose 🎄">🎄</button>
+          <button type="button" class="avatar-option" data-avatar="🎅" aria-label="Choose 🎅">🎅</button>
+          <button type="button" class="avatar-option" data-avatar="🤶" aria-label="Choose 🤶">🤶</button>
+          <button type="button" class="avatar-option" data-avatar="🦌" aria-label="Choose 🦌">🦌</button>
+          <button type="button" class="avatar-option" data-avatar="⛄" aria-label="Choose ⛄">⛄</button>
+          <button type="button" class="avatar-option" data-avatar="❄️" aria-label="Choose ❄️">❄️</button>
+          <button type="button" class="avatar-option" data-avatar="🎁" aria-label="Choose 🎁">🎁</button>
+          <button type="button" class="avatar-option" data-avatar="🔔" aria-label="Choose 🔔">🔔</button>
+          <button type="button" class="avatar-option" data-avatar="⭐" aria-label="Choose ⭐">⭐</button>
+          <button type="button" class="avatar-option" data-avatar="🍪" aria-label="Choose 🍪">🍪</button>
+          <button type="button" class="avatar-option" data-avatar="🧦" aria-label="Choose 🧦">🧦</button>
+          <button type="button" class="avatar-option" data-avatar="🛷" aria-label="Choose 🛷">🛷</button>
+          <button type="button" class="avatar-option" data-avatar="🐧" aria-label="Choose 🐧">🐧</button>
+          <button type="button" class="avatar-option" data-avatar="🐨" aria-label="Choose 🐨">🐨</button>
+          <button type="button" class="avatar-option" data-avatar="🦘" aria-label="Choose 🦘">🦘</button>
+          <button type="button" class="avatar-option" data-avatar="🍉" aria-label="Choose 🍉">🍉</button>
+          <button type="button" class="avatar-option" data-avatar="🦩" aria-label="Choose 🦩">🦩</button>
+          <button type="button" class="avatar-option" data-avatar="🐶" aria-label="Choose 🐶">🐶</button>
+          <button type="button" class="avatar-option" data-avatar="🐱" aria-label="Choose 🐱">🐱</button>
+          <button type="button" class="avatar-option" data-avatar="🦊" aria-label="Choose 🦊">🦊</button>
+          <button type="button" class="avatar-option" data-avatar="🐻" aria-label="Choose 🐻">🐻</button>
+          <button type="button" class="avatar-option" data-avatar="🐸" aria-label="Choose 🐸">🐸</button>
+          <button type="button" class="avatar-option" data-avatar="🦄" aria-label="Choose 🦄">🦄</button>
+          <button type="button" class="avatar-option" data-avatar="👑" aria-label="Choose 👑">👑</button>
+        </div>
+        <p class="form-message" id="profileMessage" role="status"></p>
+        <div class="profile-editor-actions"><button class="btn-primary" id="saveProfileButton" type="button">Save profile <span>✓</span></button><button class="btn-quiet" id="cancelProfileButton" type="button">Cancel</button></div>
       </section>
       <section class="turn-panel glass-panel" id="turnPanel">
         <div class="eyebrow">THE GAME IS GETTING READY</div><h2 id="turnTitle">Take a seat by the tree.</h2><p id="turnCopy" class="muted">The host will choose a game soon.</p>
