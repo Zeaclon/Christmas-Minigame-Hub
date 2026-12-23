@@ -25,6 +25,15 @@
     });
     const picker=$("gameSelection"), judging=$("judgementPanel");
     $("hostGameMessage").textContent=game.name?"Now playing: "+game.name:"Choose a game to get started.";
+    const scatterPanel=$("scatterHostControls");
+    if(scatterPanel) {
+      scatterPanel.classList.toggle("hidden",game.id!=="christmas-scattergories"||game.phase==="complete");
+      const active=game.phase==="question";
+      $("scatterStartButton").textContent=game.phase==="setup"?"▶ Start first round":"▶ Start next round";
+      $("scatterStartButton").disabled=active;
+      $("scatterRevealButton").disabled=!active;
+      $("scatterHostStatus").textContent=game.phase==="question"?(game.scatterSubmitted?.length||0)+" of "+players.length+" players submitted. Letter: "+game.scatterLetter:game.phase==="reveal"?"Round complete — start another round when ready.":"Set the timer, then start when everyone is ready.";
+    }
     const feudPanel=$("feudHostControls"); if(feudPanel)feudPanel.classList.toggle("hidden",game.id!=="family-feud"||game.phase==="complete");
     const fivePanel=$("fiveSecondHostControls"); if(fivePanel)fivePanel.classList.toggle("hidden",game.id!=="five-second-rule"||!["reading","question","judging"].includes(game.phase));
     judging.classList.toggle("hidden",game.phase!=="judging"||game.id==="family-feud");
@@ -42,6 +51,8 @@
     $("feudPassButton").disabled=game.phase==="complete";
     $("feudNextQuestionButton").textContent=(game.feudQuestionNumber||0)>=9?"Finish Family Feud":"Next question →";
   }
+  $("scatterStartButton").onclick=()=>socketRef?.emit("host:scatter-start",{seconds:Number($("scatterSecondsInput").value)});
+  $("scatterRevealButton").onclick=()=>socketRef?.emit("host:scatter-reveal-now");
   $("fiveStartTimerButton").onclick=()=>socketRef?.emit("host:start-timer");
   $("fiveResetTimerButton").onclick=()=>socketRef?.emit("host:reset-timer");
   $("feudPassButton").onclick=()=>socketRef?.emit("host:feud-pass");
