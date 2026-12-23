@@ -26,7 +26,7 @@
       const selected = button.dataset.avatar === selectedAvatar; button.classList.toggle("selected", selected); button.setAttribute("aria-pressed", String(selected));
     });
   }
-  $("joinForm").addEventListener("submit", event => {
+  $("submitJollyButton").addEventListener("click", () => {\n    const answers=[...document.querySelectorAll("[data-jolly-answer]")].map(input=>input.checked);\n    socket.emit("player:jolly-submit",{answers});\n  });\n  socket.on("jolly:submitted", data => { $("jollyMessage").textContent="You scored "+data.points+" jolly points!"; });\n  $("joinForm").addEventListener("submit", event => {
     event.preventDefault();
     socket.emit("player:join", {name:$("nameInput").value.trim()});
   });
@@ -85,7 +85,7 @@
     }
     $("hostGameMessage").textContent=game.name?"Now playing: "+game.name:"";
   }
-  function renderBoard(players){
+  function renderJolly(current, player){\n    const host=$("jollyQuestions"), groups=current.jollyQuestions||[], submitted=(current.game.jollySubmitted||[]).includes(player.id);\n    if(!host.children.length){ let index=0; groups.forEach(group=>{\n      const section=document.createElement("section"); section.className="jolly-group";\n      const heading=document.createElement("h3"); heading.textContent=group.points+" "+(group.points===1?"point":"points"); section.append(heading);\n      group.items.forEach(item=>{const label=document.createElement("label");label.className="jolly-item";const input=document.createElement("input");input.type="checkbox";input.dataset.jollyAnswer=String(index++);input.addEventListener("change",updateJollyTotal);const text=document.createElement("span");text.textContent=item;label.append(input,text);section.append(label);}); host.append(section);\n    }); }\n    document.querySelectorAll("[data-jolly-answer]").forEach(input=>input.disabled=submitted);\n    $("submitJollyButton").classList.toggle("hidden",submitted);\n    $("jollyMessage").textContent=submitted?"Your score has been added. Check the TV leaderboard!":"";\n    updateJollyTotal();\n  }\n  function updateJollyTotal(){\n    const groups=[1,2,3,5,10], inputs=[...document.querySelectorAll("[data-jolly-answer]")];let total=0,index=0;\n    groups.forEach((points,group)=>{const count=[7,7,7,7,5][group];for(let i=0;i<count;i++){if(inputs[index]?.checked)total+=points;index++;}});\n    $("jollyTotal").textContent=total+" points selected";\n  }\n  function renderBoard(players){
     const sorted=[...players].sort((a,b)=>b.score-a.score), box=$("leaderboard");box.replaceChildren();
     sorted.forEach((p,i)=>{const row=document.createElement("div");row.className="leader-row";const rank=document.createElement("span");rank.className="leader-rank";rank.textContent=String(i+1).padStart(2,"0");const name=document.createElement("span");name.className="leader-name";name.textContent=p.name;const score=document.createElement("span");score.className="leader-score";score.textContent=p.score+" pts";row.append(rank,name,score);box.append(row);});
     if(!sorted.length){const e=document.createElement("div");e.className="leader-empty";e.textContent="No players yet.";box.append(e);}
