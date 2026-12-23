@@ -324,6 +324,10 @@ io.on("connection", socket => {
     game.jollySubmitted.push(player.id); game.jollyScores = game.jollyScores || {}; game.jollyScores[player.id] = total; player.score += total;
     saveState(); broadcast(); socket.emit("jolly:submitted", { points: total });
   });
+  socket.on("host:enable-tv-sound", () => {
+    if (!requireHost(socket)) return;
+    io.emit("tv:sound-enable");
+  });
   socket.on("host:transfer", ({ playerId } = {}) => {
     if (!requireHost(socket)) return;
     const target = players.find(p => p.id === playerId && p.online);
