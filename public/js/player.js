@@ -78,7 +78,7 @@
       renderJolly(state,me);
     } else {
       jollyPanel.classList.add("hidden");
-      $("turnPanel").classList.remove("hidden");
+      if(game.id!=="christmas-scattergories") $("turnPanel").classList.remove("hidden");
     }
     const active=players.find(p=>p.id===game.activePlayerId);
     const mine=active&&me&&active.id===me.id;
