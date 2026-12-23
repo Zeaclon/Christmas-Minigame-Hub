@@ -12,7 +12,7 @@
     if(game.status!=="playing"||!game.id){location.href="/";return;}
     if(game.id!==gameId){location.href="/games/"+game.id;return;}
     const players=state.players||[],active=players.find(p=>p.id===game.activePlayerId);
-    $("roundLabel").textContent="ROUND "+String(game.round||0).padStart(2,"0");
+    $("roundLabel").textContent=gameId==="family-feud"?"QUESTION "+String((game.feudQuestionNumber||0)+1).padStart(2,"0")+" / 10":"ROUND "+String(game.round||0).padStart(2,"0");
     $("activeName").textContent=active?active.name:"Waiting for a player…";
     $("questionText").textContent=game.question||"Get ready…";
     if(gameId==="family-feud")renderFeudBoard(game);
