@@ -16,9 +16,9 @@
     $("activeName").textContent=active?active.name:"Waiting for a player…";
     $("questionText").textContent=game.question||"Get ready…";
     if(gameId==="family-feud")renderFeudBoard(game);
-    $("gameInstruction").textContent=copy[gameId]||"Play along and have fun.";
+    $("gameInstruction").textContent=gameId==="family-feud"?"The host controls the board and advances the question when ready.":(copy[gameId]||"Play along and have fun.");
     const ring=$("timerRing"),phase=$("phaseMessage");
-    ring.classList.toggle("hidden",!["question","judging"].includes(game.phase));
+    ring.classList.toggle("hidden",gameId==="family-feud"||!["question","judging"].includes(game.phase));
     phase.className="phase-message";
     if(game.phase==="question"){
       phase.textContent=gameId==="family-feud"?"TIME TO GUESS!":"GO! GO! GO!";
