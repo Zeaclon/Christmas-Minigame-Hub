@@ -5,6 +5,27 @@
   let me = null, state = null, timerInterval = null;
   socket.on("connect", () => { const token=localStorage.getItem(TOKEN_KEY); if(token) socket.emit("player:resume",token); });
   socket.on("player:resume-failed", () => { localStorage.removeItem(TOKEN_KEY); me=null; showJoin(); });
+  let selectedAvatar = "🎄";
+  $("editProfileButton").addEventListener("click", () => {
+    if (!me) return;
+    selectedAvatar = me.avatar || "🎄"; $("profileNameInput").value = me.name; $("profileMessage").textContent = "";
+    $("profileEditor").classList.remove("hidden"); $("editProfileButton").setAttribute("aria-expanded", "true"); renderAvatarChoices();
+  });
+  $("avatarPicker").addEventListener("click", event => {
+    const choice = event.target.closest("[data-avatar]"); if (!choice) return;
+    selectedAvatar = choice.dataset.avatar; renderAvatarChoices();
+  });
+  $("saveProfileButton").addEventListener("click", () => {
+    $("profileMessage").textContent = ""; socket.emit("player:edit-profile", { name: $("profileNameInput").value.trim(), avatar: selectedAvatar });
+  });
+  $("cancelProfileButton").addEventListener("click", closeProfileEditor);
+  socket.on("profile:saved", closeProfileEditor);
+  function closeProfileEditor() { $("profileEditor").classList.add("hidden"); $("editProfileButton").setAttribute("aria-expanded", "false"); }
+  function renderAvatarChoices() {
+    document.querySelectorAll(".avatar-option").forEach(button => {
+      const selected = button.dataset.avatar === selectedAvatar; button.classList.toggle("selected", selected); button.setAttribute("aria-pressed", String(selected));
+    });
+  }
   $("joinForm").addEventListener("submit", event => {
     event.preventDefault();
     socket.emit("player:join", {name:$("nameInput").value.trim()});
