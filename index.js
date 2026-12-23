@@ -193,17 +193,12 @@ function startTurn() {
   }
   game.activePlayerId = found.id;
   game.round += 1;
-  game.phase = "question";
+  game.phase = "reading";
   game.lastResult = null;
   nextQuestion();
-  game.questionStartedAt = Date.now();
+  game.questionStartedAt = null;
   game.duration = GAMES[game.id].duration;
   saveState(); broadcast();
-  turnTimer = setTimeout(() => {
-    if (game.status !== "playing" || game.phase !== "question") return;
-    game.phase = "judging"; game.questionStartedAt = null;
-    saveState(); broadcast();
-  }, game.duration * 1000);
 }
 function startSelectedGame(gameId) {
   clearTurnTimers();
@@ -280,15 +275,17 @@ io.on("connection", socket => {
     if (!GAMES[gameId]) return socket.emit("action:error", "That game is not available.");
     startSelectedGame(gameId);
   });
-  socket.on("host:feud-start-timer", () => {
-    if (!requireHost(socket) || game.id!=="family-feud" || !["reading","judging"].includes(game.phase)) return;
-    clearTurnTimers(); game.phase="question"; game.questionStartedAt=Date.now(); game.duration=30; saveState(); broadcast();
-    turnTimer=setTimeout(()=>{if(game.status==="playing"&&game.phase==="question"){game.phase="judging";game.questionStartedAt=null;saveState();broadcast();}},30000);
+  socket.on("host:start-timer", () => {
+    if (!requireHost(socket) || game.id !== "five-second-rule" || !["reading","judging"].includes(game.phase)) return;
+    clearTurnTimers(); game.phase="question"; game.questionStartedAt=Date.now(); game.duration=GAMES[game.id].duration;
+    saveState(); broadcast();
+    turnTimer=setTimeout(()=>{if(game.status==="playing"&&game.phase==="question"){game.phase="judging";game.questionStartedAt=null;saveState();broadcast();}},game.duration*1000);
   });
-  socket.on("host:feud-reset-timer", () => {
-    if (!requireHost(socket) || game.id!=="family-feud") return;
-    clearTurnTimers(); game.phase="question"; game.questionStartedAt=Date.now(); game.duration=30; saveState(); broadcast();
-    turnTimer=setTimeout(()=>{if(game.status==="playing"&&game.phase==="question"){game.phase="judging";game.questionStartedAt=null;saveState();broadcast();}},30000);
+  socket.on("host:reset-timer", () => {
+    if (!requireHost(socket) || game.id !== "five-second-rule" || !["reading","question","judging"].includes(game.phase)) return;
+    clearTurnTimers(); game.phase="question"; game.questionStartedAt=Date.now(); game.duration=GAMES[game.id].duration;
+    saveState(); broadcast();
+    turnTimer=setTimeout(()=>{if(game.status==="playing"&&game.phase==="question"){game.phase="judging";game.questionStartedAt=null;saveState();broadcast();}},game.duration*1000);
   });
   socket.on("host:feud-reveal", ({answerIndex}={}) => {
     if(!requireHost(socket)||game.id!=="family-feud"||!Number.isInteger(answerIndex))return;
