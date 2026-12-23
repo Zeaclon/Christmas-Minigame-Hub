@@ -58,6 +58,16 @@
         <div class="eyebrow">THE GAME IS GETTING READY</div><h2 id="turnTitle">Take a seat by the tree.</h2><p id="turnCopy" class="muted">The host will choose a game soon.</p>
         <div id="phoneTimer" class="phone-timer hidden"><span id="phoneCountdown">5</span><small>SECONDS</small></div>
       </section>
+      <section class="scatter-player-panel glass-panel hidden" id="scatterPlayerPanel">
+        <div class="eyebrow">CHRISTMAS SCATTERGORIES</div><h2 id="scatterPhoneTitle">Get ready!</h2>
+        <p class="muted" id="scatterPhoneCopy">The host will start the round when everyone is ready.</p>
+        <div class="scatter-letter-phone hidden" id="scatterPhoneLetter"></div>
+        <div class="scatter-phone-timer hidden" id="scatterPhoneTimer"></div>
+        <div id="scatterAnswerFields"></div>
+        <button class="btn-primary hidden" id="submitScatterButton" type="button">Submit my answers <span>✓</span></button>
+        <p class="form-message" id="scatterPhoneMessage" role="status"></p>
+        <div id="scatterPersonalResults" class="hidden"></div>
+      </section>
       <section class="jolly-panel glass-panel hidden" id="jollyPanel"><div class="eyebrow">THE FESTIVE SELF-ASSESSMENT</div><h2>How Jolly Are You?</h2><p class="muted">Be honest! Tick every statement that is true for you. Your points add up as you go.</p><div id="jollyQuestions"></div><div class="jolly-submit-area"><div id="jollyTotal" class="jolly-total">0 points selected</div><button class="btn-primary" id="submitJollyButton" type="button">Submit my jolly score <span>🎄</span></button><p class="form-message" id="jollyMessage" role="status"></p></div></section>
       <section class="host-panel glass-panel hidden" id="hostPanel">
         <div class="section-top"><div><div class="eyebrow">YOU'RE IN CHARGE</div><h2>Host controls</h2></div><span class="host-crown">♛</span></div>
@@ -66,6 +76,7 @@
           <button class="game-choice" data-game="five-second-rule"><span class="game-emoji">⏱</span><span><b>5 Second Rule</b><small>Three answers. Five seconds.</small></span><span class="choice-arrow">→</span></button>
           <button class="game-choice" data-game="family-feud"><span class="game-emoji">👨‍👩‍👧‍👦</span><span><b>Family Feud</b><small>Guess the family's top answers.</small></span><span class="choice-arrow">→</span></button>
           <button class="game-choice" data-game="trivia"><span class="game-emoji">🧠</span><span><b>Christmas Trivia</b><small>Put your festive knowledge to work.</small></span><span class="choice-arrow">→</span></button>
+          <button class="game-choice" data-game="christmas-scattergories"><span class="game-emoji">🔤</span><span><b>Christmas Scattergories</b><small>One letter. Ten categories. Think fast.</small></span><span class="choice-arrow">→</span></button>
           <button class="game-choice" data-game="how-jolly-are-you"><span class="game-emoji">🎅</span><span><b>How Jolly Are You?</b><small>Find out how festive you really are.</small></span><span class="choice-arrow">→</span></button>
           <button class="btn-quiet" id="cancelGameButton">Never mind</button>
         </div>
@@ -74,6 +85,15 @@
           <div class="eyebrow">5 SECOND RULE · HOST CONTROLS</div><h3>Start when the player is ready</h3>
           <p class="muted">Give them time to read the prompt. The five-second countdown only begins when you press Start.</p>
           <div class="feud-host-timer"><button class="btn-primary" id="fiveStartTimerButton">▶ Start 5-second timer</button><button class="btn-quiet" id="fiveResetTimerButton">↻ Restart 5 seconds</button></div>
+        </div>
+        <div id="scatterHostControls" class="judgement hidden">
+          <div class="eyebrow">CHRISTMAS SCATTERGORIES</div><h3>Round settings</h3>
+          <label for="scatterSecondsInput">ROUND TIMER (SECONDS)</label>
+          <input id="scatterSecondsInput" type="number" min="10" max="600" value="60" inputmode="numeric">
+          <p class="muted">Choose between 10 and 600 seconds. Everyone answers the same ten categories.</p>
+          <button class="btn-primary" id="scatterStartButton" type="button">▶ Start round</button>
+          <button class="btn-quiet" id="scatterRevealButton" type="button">Reveal answers now</button>
+          <p class="muted" id="scatterHostStatus"></p>
         </div>
         <div id="feudHostControls" class="judgement hidden">
           <div class="eyebrow">FAMILY FEUD CONTROL ROOM</div><h3>Survey board controls</h3>
