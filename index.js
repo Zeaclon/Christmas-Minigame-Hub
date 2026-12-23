@@ -307,7 +307,9 @@ io.on("connection", socket => {
     if(!requireHost(socket)||game.id!=="family-feud")return;clearTurnTimers();const next=(game.feudQuestionNumber||0)+1;
     if(next>=10){game.phase="complete";game.activePlayerId=null;game.questionStartedAt=null;saveState();broadcast();return;}
     game.feudQuestionNumber=next;game.revealedAnswers=[];game.question=FEUD_BOARDS[next].question;game.phase="reading";game.questionStartedAt=null;
-    const current=players.find(p=>p.id===game.activePlayerId&&p.online);if(!current){const p=onlinePlayers()[0];game.activePlayerId=p?.id||null;if(p)game.turnIndex=game.turnOrder.indexOf(p.id);}
+    const order=game.turnOrder||[];let nextPlayer=null;
+    for(let step=1;step<=order.length;step++){const index=(game.turnIndex+step)%order.length;const candidate=players.find(p=>p.id===order[index]&&p.online);if(candidate){game.turnIndex=index;nextPlayer=candidate;break;}}
+    game.activePlayerId=nextPlayer?.id||null;
     saveState();broadcast();
   });
   socket.on("host:judge", ({ correct } = {}) => {
