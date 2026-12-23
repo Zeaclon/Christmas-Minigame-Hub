@@ -58,6 +58,7 @@
         <div class="eyebrow">THE GAME IS GETTING READY</div><h2 id="turnTitle">Take a seat by the tree.</h2><p id="turnCopy" class="muted">The host will choose a game soon.</p>
         <div id="phoneTimer" class="phone-timer hidden"><span id="phoneCountdown">5</span><small>SECONDS</small></div>
       </section>
+      <section class="jolly-panel glass-panel hidden" id="jollyPanel"><div class="eyebrow">THE FESTIVE SELF-ASSESSMENT</div><h2>How Jolly Are You?</h2><p class="muted">Be honest! Tick every statement that is true for you. Your points add up as you go.</p><div id="jollyQuestions"></div><div class="jolly-submit-area"><div id="jollyTotal" class="jolly-total">0 points selected</div><button class="btn-primary" id="submitJollyButton" type="button">Submit my jolly score <span>🎄</span></button><p class="form-message" id="jollyMessage" role="status"></p></div></section>
       <section class="host-panel glass-panel hidden" id="hostPanel">
         <div class="section-top"><div><div class="eyebrow">YOU'RE IN CHARGE</div><h2>Host controls</h2></div><span class="host-crown">♛</span></div>
         <button class="btn-primary" id="chooseGameButton">Choose a game <span>✦</span></button>
@@ -65,7 +66,7 @@
           <button class="game-choice" data-game="five-second-rule"><span class="game-emoji">⏱</span><span><b>5 Second Rule</b><small>Three answers. Five seconds.</small></span><span class="choice-arrow">→</span></button>
           <button class="game-choice" data-game="family-feud"><span class="game-emoji">👨‍👩‍👧‍👦</span><span><b>Family Feud</b><small>Guess the family's top answers.</small></span><span class="choice-arrow">→</span></button>
           <button class="game-choice" data-game="trivia"><span class="game-emoji">🧠</span><span><b>Christmas Trivia</b><small>Put your festive knowledge to work.</small></span><span class="choice-arrow">→</span></button>
-          <button class="game-choice" data-game="charades"><span class="game-emoji">🎭</span><span><b>Christmas Charades</b><small>Act it out. No talking!</small></span><span class="choice-arrow">→</span></button>
+          <button class="game-choice" data-game="how-jolly-are-you"><span class="game-emoji">🎅</span><span><b>How Jolly Are You?</b><small>Find out how festive you really are.</small></span><span class="choice-arrow">→</span></button>
           <button class="btn-quiet" id="cancelGameButton">Never mind</button>
         </div>
         <div id="hostGameMessage" class="host-note"></div>
