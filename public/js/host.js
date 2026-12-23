@@ -17,6 +17,11 @@
       const minus=document.createElement("button");minus.textContent="−1";minus.onclick=()=>socket.emit("host:score",{playerId:player.id,points:-1});
       actions.append(plus,minus);
       if(player.id!==state.hostId){
+        if(player.online){
+          const makeHost=document.createElement("button");makeHost.className="make-host";makeHost.textContent="Make host";
+          makeHost.onclick=()=>{if(confirm("Transfer host controls to "+player.name+"?"))socket.emit("host:transfer",{playerId:player.id});};
+          actions.append(makeHost);
+        }
         const remove=document.createElement("button");remove.className="remove";remove.textContent="Remove";
         remove.onclick=()=>{if(confirm("Remove "+player.name+" from the party? Their saved profile will be deleted."))socket.emit("host:remove-player",{playerId:player.id});};
         actions.append(remove);
