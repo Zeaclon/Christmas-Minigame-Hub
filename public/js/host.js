@@ -52,6 +52,7 @@
     $("feudPassButton").disabled=game.phase==="complete";
     $("feudNextQuestionButton").textContent=(game.feudQuestionNumber||0)>=9?"Finish Family Feud":"Next question →";
   }
+  $("enableTvSoundButton").onclick=()=>{socketRef?.emit("host:enable-tv-sound");$("tvSoundStatus").textContent="Sound request sent to the TV. If the TV browser blocks remote audio, select the on-screen enable prompt once with the TV remote.";};
   $("scatterStartButton").onclick=()=>socketRef?.emit("host:scatter-start",{seconds:Number($("scatterSecondsInput").value)});
   $("scatterRevealButton").onclick=()=>socketRef?.emit("host:scatter-reveal-now");
   $("fiveStartTimerButton").onclick=()=>socketRef?.emit("host:start-timer");
