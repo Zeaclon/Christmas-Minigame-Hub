@@ -43,8 +43,10 @@
     } else if(game.id==="family-feud" && ["reading","question","judging","complete"].includes(game.phase)){
       stopCountdown();$("turnTitle").textContent=game.phase==="complete"?"Family Feud complete!":(mine?"You're up — Family Feud":(active?.name||"The family")+"'s turn");
       $("turnCopy").textContent=game.question||"";
-      if(game.phase==="reading")$("turnCopy").textContent+=" The host will start the timer when everyone's ready.";
-      if(game.phase==="question"&&mine){timer.classList.remove("hidden");startCountdown(game);}
+
+    } else if(game.phase==="reading"){
+      stopCountdown();$("turnTitle").textContent=mine?"You're up — get ready!":"It's "+(active?.name||"someone")+"'s turn";
+      $("turnCopy").textContent=(game.question||"")+" The host will start the timer when ready.";
     } else if(game.phase==="question"){
       $("turnTitle").textContent=mine?"You're up!":"It's "+(active?.name||"someone")+"'s turn";
       $("turnCopy").textContent=game.question||"Get ready…";
