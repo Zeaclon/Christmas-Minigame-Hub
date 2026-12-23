@@ -38,7 +38,7 @@
   };
   function renderFeudControls(game){
     const box=$("feudAnswerControls");if(!box)return;box.replaceChildren();const revealed=game.revealedAnswers||[];
-    for(let i=0;i<10;i++){const b=document.createElement("button");b.className="feud-reveal-button";const answer=game.feudAnswers?.[i];b.textContent=(i+1)+". "+(answer?answer.text+" — "+answer.points+" pts":"Answer")+" "+(revealed.includes(i)?"✓ SCORED":"· Reveal & award");b.disabled=revealed.includes(i);b.onclick=()=>socketRef?.emit("host:feud-reveal",{answerIndex:i});box.append(b);}
+    for(let i=0;i<(game.feudAnswers||[]).length;i++){const b=document.createElement("button");b.className="feud-reveal-button";const answer=game.feudAnswers?.[i];b.textContent=(i+1)+". "+(answer?answer.text+" — "+answer.points+" pts":"Answer")+" "+(revealed.includes(i)?"✓ SCORED":"· Reveal & award");b.disabled=revealed.includes(i);b.onclick=()=>socketRef?.emit("host:feud-reveal",{answerIndex:i});box.append(b);}
     $("feudPassButton").disabled=game.phase==="complete";
     $("feudNextQuestionButton").textContent=(game.feudQuestionNumber||0)>=9?"Finish Family Feud":"Next question →";
   }
