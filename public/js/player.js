@@ -59,6 +59,15 @@
       if(host) window.renderHostControls?.(state, socket);
     }
     renderBoard(players);
+    const jollyPanel=$("jollyPanel");
+    if(game.status==="playing" && game.id==="how-jolly-are-you" && me){
+      $("turnPanel").classList.add("hidden");
+      jollyPanel.classList.remove("hidden");
+      renderJolly(state,me);
+    } else {
+      jollyPanel.classList.add("hidden");
+      $("turnPanel").classList.remove("hidden");
+    }
     const active=players.find(p=>p.id===game.activePlayerId);
     const mine=active&&me&&active.id===me.id;
     const panel=$("turnPanel"), timer=$("phoneTimer");
