@@ -22,7 +22,9 @@ Open the TV/lobby screen at [http://localhost:3000](http://localhost:3000). Gues
 ## Current game modes
 
 - **Christmas 5 Second Rule** — timed prompt, active-player phone countdown, host judgement and automatic next turn.
-- **Christmas Family Feud**, **Christmas Trivia** and **Christmas Charades** — currently use the shared timed-prompt and host-judgement loop. Their dedicated screens and question sets are in place; game-specific mechanics can be expanded independently.
+- **Christmas Family Feud** — untimed survey board with host-controlled answer reveals and scoring.
+- **Christmas Trivia** — festive question rounds with host judgement.
+- **How Jolly Are You?** — each player completes a festive yes/no checklist; the server calculates and awards their jolly points.
 
 ## Project structure
 
