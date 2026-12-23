@@ -43,6 +43,7 @@
       $("fiveStartTimerButton").disabled=game.phase==="question";
       $("fiveResetTimerButton").disabled=game.phase==="reading";
     }
+    $("skipCurrentPlayerButton").classList.toggle("hidden",game.status!=="playing"||!game.activePlayerId);
     $("returnLobbyButton").classList.toggle("hidden",game.status!=="playing");
   };
   function renderFeudControls(game){
@@ -56,6 +57,7 @@
   $("fiveStartTimerButton").onclick=()=>socketRef?.emit("host:start-timer");
   $("fiveResetTimerButton").onclick=()=>socketRef?.emit("host:reset-timer");
   $("feudPassButton").onclick=()=>socketRef?.emit("host:feud-pass");
+  $("skipCurrentPlayerButton").onclick=()=>{if(confirm("Skip this player and move to the next person?"))socketRef?.emit("host:skip-player");};
   $("feudNextQuestionButton").onclick=()=>socketRef?.emit("host:feud-next-question");
   $("chooseGameButton").onclick=()=>$("gameSelection").classList.toggle("hidden");
   $("cancelGameButton").onclick=()=>$("gameSelection").classList.add("hidden");
