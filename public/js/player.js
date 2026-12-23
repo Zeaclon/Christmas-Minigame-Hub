@@ -2,7 +2,7 @@
   const socket = io();
   const $ = id => document.getElementById(id);
   const TOKEN_KEY = "christmasLiveToken";
-  let me = null, state = null, timerInterval = null;
+  let me = null, state = null, timerInterval = null, scatterTimerInterval = null;
   socket.on("connect", () => { const token=localStorage.getItem(TOKEN_KEY); if(token) socket.emit("player:resume",token); });
   socket.on("player:resume-failed", () => { localStorage.removeItem(TOKEN_KEY); me=null; showJoin(); });
   let selectedAvatar = "🎄";
@@ -26,6 +26,11 @@
       const selected = button.dataset.avatar === selectedAvatar; button.classList.toggle("selected", selected); button.setAttribute("aria-pressed", String(selected));
     });
   }
+  $("submitScatterButton").addEventListener("click", () => {
+    const answers=[...document.querySelectorAll("[data-scatter-answer]")].map(input=>input.value.trim());
+    socket.emit("player:scatter-submit",{answers});
+  });
+  socket.on("scatter:submitted", () => { $("scatterPhoneMessage").textContent="Answers submitted! Sit tight for the reveal."; });
   $("submitJollyButton").addEventListener("click", () => {
     const answers=[...document.querySelectorAll("[data-jolly-answer]")].map(input=>input.checked);
     socket.emit("player:jolly-submit",{answers});
@@ -59,6 +64,13 @@
       if(host) window.renderHostControls?.(state, socket);
     }
     renderBoard(players);
+    const scatterPanel=$("scatterPlayerPanel");
+    if(game.status==="playing" && game.id==="christmas-scattergories" && me){
+      $("turnPanel").classList.add("hidden"); $("jollyPanel").classList.add("hidden");
+      scatterPanel.classList.remove("hidden"); renderScattergories(state,me);
+    } else {
+      scatterPanel.classList.add("hidden"); stopScatterCountdown();
+    }
     const jollyPanel=$("jollyPanel");
     if(game.status==="playing" && game.id==="how-jolly-are-you" && me){
       $("turnPanel").classList.add("hidden");
@@ -99,6 +111,47 @@
     }
     $("hostGameMessage").textContent=game.name?"Now playing: "+game.name:"";
   }
+  function renderScattergories(current, player){
+    const game=current.game, categories=current.game.scatterCategories||[], submitted=(game.scatterSubmitted||[]).includes(player.id);
+    const fields=$("scatterAnswerFields"), results=$("scatterPersonalResults");
+    $("scatterPhoneTitle").textContent=game.phase==="setup"?"Get ready!":game.phase==="reveal"?"Round "+game.round+" results":"Round "+game.round+" — your answers";
+    $("scatterPhoneCopy").textContent=game.phase==="setup"?"The host is setting the timer.":game.phase==="reveal"?"Here's how your answers scored.":"Every answer must start with the round letter. You earn one point for each occurrence of that letter.";
+    $("scatterPhoneLetter").textContent=game.scatterLetter||""; $("scatterPhoneLetter").classList.toggle("hidden",!game.scatterLetter);
+    $("scatterPhoneTimer").classList.toggle("hidden",game.phase!=="question");
+    if(game.phase==="question"){
+      const update=()=>{const left=Math.max(0,Math.ceil((game.questionStartedAt+game.duration*1000-Date.now())/1000));$("scatterPhoneTimer").textContent=left+" seconds remaining";};
+      stopScatterCountdown();update();scatterTimerInterval=setInterval(update,250);
+    } else stopScatterCountdown();
+    if(game.phase==="question" && fields.dataset.round!==String(game.round)){
+      fields.dataset.round=String(game.round);fields.replaceChildren();
+      categories.forEach((category,index)=>{
+        const label=document.createElement("label");label.className="scatter-input-label";label.textContent=(index+1)+". "+category;
+        const input=document.createElement("input");input.type="text";input.maxLength=100;input.autocomplete="off";input.placeholder="Starts with "+game.scatterLetter+"…";input.dataset.scatterAnswer=String(index);
+        label.append(input);fields.append(label);
+      });
+    }
+    const inputs=[...fields.querySelectorAll("[data-scatter-answer]")];
+    inputs.forEach(input=>input.disabled=submitted||game.phase!=="question");
+    $("submitScatterButton").classList.toggle("hidden",game.phase!=="question"||submitted);
+    $("scatterPhoneMessage").textContent=submitted&&game.phase==="question"?"Submitted — waiting for everyone else…":game.phase==="setup"?"Waiting for the host to start the first round.":game.phase==="reveal"?"Your score has been added to the leaderboard.":"";
+    results.classList.toggle("hidden",game.phase!=="reveal");
+    if(game.phase==="reveal"){
+      results.replaceChildren();
+      const heading=document.createElement("h3");heading.textContent="Your scored answers";results.append(heading);
+      const mine=game.scatterResults?.[player.id]||[];
+      mine.forEach((item,index)=>{
+        const row=document.createElement("div");row.className="scatter-result-row "+(item.scored?"scored":"not-scored");
+        const copy=document.createElement("div");copy.className="scatter-result-copy";
+        const category=document.createElement("b");category.textContent=item.category;
+        const answer=document.createElement("span");answer.textContent=item.answer||"No answer";
+        const score=document.createElement("strong");score.textContent=item.scored?"+"+item.points+" pts":"0 pts";
+        const status=document.createElement("small");status.textContent=item.scored?"SCORED":"NOT SCORED";
+        copy.append(category,answer,status);row.append(copy,score);results.append(row);
+      });
+      const total=document.createElement("p");total.className="scatter-total";total.textContent="Round total: "+mine.reduce((sum,item)=>sum+item.points,0)+" points";results.append(total);
+    }
+  }
+  function stopScatterCountdown(){if(scatterTimerInterval)clearInterval(scatterTimerInterval);scatterTimerInterval=null;}
   function renderJolly(current, player){
     const host=$("jollyQuestions"), groups=current.jollyQuestions||[], submitted=(current.game.jollySubmitted||[]).includes(player.id);
     if(!host.children.length){ let index=0; groups.forEach(group=>{
