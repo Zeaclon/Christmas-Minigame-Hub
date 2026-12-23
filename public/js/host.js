@@ -25,10 +25,22 @@
     });
     const picker=$("gameSelection"), judging=$("judgementPanel");
     $("hostGameMessage").textContent=game.name?"Now playing: "+game.name:"Choose a game to get started.";
-    judging.classList.toggle("hidden",game.phase!=="judging");
+    const feudPanel=$("feudHostControls"); if(feudPanel)feudPanel.classList.toggle("hidden",game.id!=="family-feud"||game.phase==="complete");
+    judging.classList.toggle("hidden",game.phase!=="judging"||game.id==="family-feud");
     $("judgementTitle").textContent=game.activePlayerId?(players.find(p=>p.id===game.activePlayerId)?.name||"Player")+" — did they get three?":"Did they get it?";
+    if(game.id==="family-feud")renderFeudControls(game);
     $("returnLobbyButton").classList.toggle("hidden",game.status!=="playing");
   };
+  function renderFeudControls(game){
+    const box=$("feudAnswerControls");if(!box)return;box.replaceChildren();const revealed=game.revealedAnswers||[];
+    for(let i=0;i<10;i++){const b=document.createElement("button");b.className="feud-reveal-button";b.textContent=(i+1)+". "+(revealed.includes(i)?"Revealed / scored":"Reveal answer & award points");b.disabled=revealed.includes(i);b.onclick=()=>socketRef?.emit("host:feud-reveal",{answerIndex:i});box.append(b);}
+    $("feudStartTimerButton").disabled=game.phase==="question";$("feudResetTimerButton").disabled=game.phase==="complete";$("feudPassButton").disabled=game.phase==="complete";
+    $("feudNextQuestionButton").textContent=(game.feudQuestionNumber||0)>=9?"Finish Family Feud":"Next question →";
+  }
+  $("feudStartTimerButton").onclick=()=>socketRef?.emit("host:feud-start-timer");
+  $("feudResetTimerButton").onclick=()=>socketRef?.emit("host:feud-reset-timer");
+  $("feudPassButton").onclick=()=>socketRef?.emit("host:feud-pass");
+  $("feudNextQuestionButton").onclick=()=>socketRef?.emit("host:feud-next-question");
   $("chooseGameButton").onclick=()=>$("gameSelection").classList.toggle("hidden");
   $("cancelGameButton").onclick=()=>$("gameSelection").classList.add("hidden");
   document.querySelectorAll("[data-game]").forEach(button=>button.addEventListener("click",()=>{
