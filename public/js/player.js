@@ -12,7 +12,7 @@
   });
   socket.on("player:joined", data => {
     me=data.player; if(data.token)localStorage.setItem(TOKEN_KEY,data.token);
-    $("message").textContent=""; $("joinCard").classList.add("hidden"); $("dashboard").classList.remove("hidden"); render();
+    $("message").textContent=""; $("joinCard").classList.add("hidden"); $("dashboard").classList.remove("hidden");
   });
   socket.on("player:removed", () => { localStorage.removeItem(TOKEN_KEY); me=null; state=null; alert("The host removed this profile from the party."); showJoin(); });
   socket.on("player:error", message => $("message").textContent=message);
