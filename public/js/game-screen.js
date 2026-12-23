@@ -1,13 +1,24 @@
 (() => {
   const socket=io(), $=id=>document.getElementById(id), gameId=document.body.dataset.game;
-  let countdown=null, latest=null;
+  let countdown=null, latest=null, audioContext=null, soundEnabled=false, lastSoundPhase=null, lastSoundStart=null, lastTick=null;
   const copy={
     "five-second-rule":"Name three things before the five-second countdown reaches zero.",
     "family-feud":"Think like the family. The host will award the point for a top answer.",
     "trivia":"Say your answer out loud. The host will decide if it's correct.",
   };
+  const soundButton=document.createElement("button");
+  soundButton.type="button";soundButton.className="game-sound-toggle";soundButton.textContent="🔇 Sound off";soundButton.setAttribute("aria-pressed","false");
+  document.querySelector(".game-top")?.append(soundButton);
+  soundButton.addEventListener("click",()=>{soundEnabled=!soundEnabled;if(soundEnabled){const Audio=window.AudioContext||window.webkitAudioContext;if(Audio){audioContext=audioContext||new Audio();audioContext.resume();playTone(660,.12);}}soundButton.textContent=soundEnabled?"🔊 Sound on":"🔇 Sound off";soundButton.setAttribute("aria-pressed",String(soundEnabled));});
+  function playTone(frequency,duration,delay=0){if(!soundEnabled||!audioContext)return;const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();oscillator.type="sine";oscillator.frequency.value=frequency;gain.gain.setValueAtTime(.0001,audioContext.currentTime+delay);gain.gain.exponentialRampToValueAtTime(.16,audioContext.currentTime+delay+.02);gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+delay+duration);oscillator.connect(gain);gain.connect(audioContext.destination);oscillator.start(audioContext.currentTime+delay);oscillator.stop(audioContext.currentTime+delay+duration+.03);}
+  function playCue(kind){if(kind==="start"){playTone(523,.16);playTone(659,.16,.16);playTone(784,.24,.32);}else if(kind==="tick"){playTone(880,.09);}else if(kind==="end"){playTone(784,.18);playTone(523,.3,.2);}}
   socket.on("state:update",state=>{
     latest=state;const game=state.game||{};
+    if(game.phase!==lastSoundPhase||game.questionStartedAt!==lastSoundStart){
+      if(game.phase==="question"&&game.questionStartedAt&&game.questionStartedAt!==lastSoundStart){playCue("start");lastTick=null;}
+      if(game.phase==="judging"&&lastSoundPhase==="question")playCue("end");
+      lastSoundPhase=game.phase;lastSoundStart=game.questionStartedAt;
+    }
     if(game.status!=="playing"||!game.id){location.href="/";return;}
     if(game.id!==gameId){location.href="/games/"+game.id;return;}
     const players=state.players||[],active=players.find(p=>p.id===game.activePlayerId);
