@@ -20,3 +20,5 @@
 .text-size-control button.selected{background:rgba(231,200,135,.2);border-color:rgba(231,200,135,.45);color:var(--gold-bright)}
 .text-size-control button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:390px){.phone-header{height:auto;min-height:68px;flex-wrap:wrap;padding:10px 0}.phone-header-actions{gap:6px}.text-size-control>span{display:none}.text-size-control button{min-width:32px}.live-pill{padding:7px 9px}}
+
+.host-player-actions .make-host{border-color:rgba(231,200,135,.55);background:rgba(231,200,135,.14);color:var(--gold-bright);font-weight:800}.host-player-actions .make-host:hover{background:rgba(231,200,135,.24)}
