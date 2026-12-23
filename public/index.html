@@ -1,155 +1,43 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Christmas Minigame Hub</title>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0; padding: 30px;
-            background: #10251e; color: white;
-            font-family: Arial, sans-serif;
-        }
-        h1 { color: #f4d47c; font-size: 42px; }
-        .layout {
-            display: grid; grid-template-columns: 1fr 320px;
-            gap: 30px; max-width: 1300px; margin: auto;
-        }
-        .panel {
-            background: #1b382e; border-radius: 18px;
-            padding: 24px; margin-bottom: 20px;
-        }
-        button {
-            background: #c93636; color: white; border: 0;
-            border-radius: 9px; padding: 13px 20px;
-            font-size: 16px; cursor: pointer; margin: 5px;
-        }
-        button:hover { background: #ed5050; }
-        .player {
-            display: flex; justify-content: space-between;
-            align-items: center; padding: 13px;
-            border-bottom: 1px solid #456055;
-            font-size: 19px;
-        }
-        .score button { padding: 7px 12px; }
-        #qr { width: 200px; border-radius: 12px; }
-        .muted { color: #b5c9be; }
-        #status { color: #f4d47c; font-size: 20px; }
-        @media(max-width: 750px) {
-            .layout { grid-template-columns: 1fr; }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071c25">
+  <title>Christmas Live · Family Game Night</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/tv.css">
 </head>
-<body>
-<div class="layout">
-    <main>
-        <h1>🎄 CHRISTMAS LIVE</h1>
-        <p class="muted">The Family Christmas Game Show</p>
-
-        <section class="panel">
-            <h2>Game Lobby</h2>
-            <p id="status">Waiting for players...</p>
-            <h3 id="count">0 Players</h3>
-            <div id="players"></div>
-        </section>
-
-        <section class="panel">
-            <h2>Game Controls</h2>
-            <button onclick="startGame()">Start Game</button>
-            <button onclick="resetGame()">Reset Lobby</button>
-            <h3 id="gameName">Christmas 5 Second Rule</h3>
-            <p id="round">Round 0</p>
-        </section>
+<body class="tv-lobby">
+  <div class="snow" aria-hidden="true"></div>
+  <div class="tv-shell">
+    <header class="tv-header">
+      <div class="brand-mark"><span class="brand-star">✳</span><span>CHRISTMAS <b>LIVE</b></span></div>
+      <div class="live-pill"><i></i> FAMILY HOME EVENING</div>
+    </header>
+    <main class="lobby-grid">
+      <section class="welcome-panel">
+        <div class="eyebrow">A LITTLE CHRISTMAS MAGIC</div>
+        <h1>Let the games<br><em>begin.</em></h1>
+        <p class="welcome-copy">Good people. Great memories. Questionable competitive spirit.</p>
+        <div class="ornament-line"><span>✦</span><span>❄</span><span>✦</span></div>
+        <div class="join-card">
+          <div class="join-card-copy"><span class="eyebrow">JOIN THE PARTY</span><h2>Scan to play</h2><p>Use your phone as your game controller.</p></div>
+          <div class="qr-frame"><img id="qr" alt="Scan to join Christmas Live"><span class="qr-corner"></span></div>
+        </div>
+        <div class="join-url" id="joinUrl">Getting your party link…</div>
+      </section>
+      <aside class="party-panel">
+        <div class="panel-heading"><div><span class="eyebrow">THE GUEST LIST</span><h2>Who's here?</h2></div><span class="guest-count" id="count">0</span></div>
+        <div class="guest-list" id="players"><div class="empty-state">The first guest gets to pick the music… and the first game.</div></div>
+        <div class="leaderboard-block"><div class="panel-heading compact"><div><span class="eyebrow">FRIENDLY COMPETITION</span><h3>Leaderboard</h3></div><span class="trophy">✦</span></div><div id="leaderboard" class="leaderboard"><div class="muted">Scores will appear here.</div></div></div>
+      </aside>
     </main>
-
-    <aside>
-        <section class="panel" style="text-align:center">
-            <h2>Join the Game!</h2>
-            <img id="qr" alt="Join QR code">
-            <p>Scan with your phone camera</p>
-            <p id="joinUrl" class="muted"></p>
-        </section>
-
-        <section class="panel">
-            <h2>🏆 Leaderboard</h2>
-            <div id="leaderboard"></div>
-        </section>
-    </aside>
-</div>
-
-<script src="/socket.io/socket.io.js"></script>
-<script>
-    const socket = io();
-
-    fetch("/api/info")
-        .then(r => r.json())
-        .then(info => {
-            document.getElementById("qr").src = info.qr;
-            document.getElementById("joinUrl").textContent = info.joinUrl;
-        });
-
-    socket.on("lobby:update", ({players, game}) => {
-        document.getElementById("count").textContent =
-            `${players.length} Players`;
-
-        document.getElementById("status").textContent =
-            game.status === "playing" ? "Game in progress!" : "Waiting for players...";
-
-        document.getElementById("round").textContent =
-            `Round ${game.round}`;
-
-        const list = document.getElementById("players");
-        list.innerHTML = "";
-
-        players.forEach(player => {
-            const row = document.createElement("div");
-            row.className = "player";
-
-            const name = document.createElement("span");
-            name.textContent = `${player.name} — ${player.score} pts`;
-
-            const controls = document.createElement("div");
-            controls.className = "score";
-
-            [-1, 1].forEach(points => {
-                const button = document.createElement("button");
-                button.textContent = points > 0 ? "+1" : "-1";
-                button.onclick = () => socket.emit("host:score", {
-                    playerId: player.id,
-                    points
-                });
-                controls.appendChild(button);
-            });
-
-            row.append(name, controls);
-            list.appendChild(row);
-        });
-
-        const sorted = [...players].sort((a,b) => b.score - a.score);
-        const leaderboard = document.getElementById("leaderboard");
-        leaderboard.innerHTML = "";
-
-        sorted.forEach((player, i) => {
-            const row = document.createElement("p");
-            row.textContent = `${i+1}. ${player.name} — ${player.score} pts`;
-            leaderboard.appendChild(row);
-        });
-    });
-
-    socket.on("game:update", game => {
-        document.getElementById("round").textContent = `Round ${game.round}`;
-    });
-
-    function startGame() {
-        socket.emit("host:start");
-    }
-
-    function resetGame() {
-        if (confirm("Reset the entire lobby and scores?")) {
-            socket.emit("host:reset");
-        }
-    }
-</script>
+    <footer class="tv-footer"><span>MADE FOR MERRY MOMENTS</span><span>☼ &nbsp; A SUMMER CHRISTMAS IN AUSTRALIA</span></footer>
+  </div>
+  <script src="/socket.io/socket.io.js"></script><script src="/js/tv.js"></script>
 </body>
 </html>
