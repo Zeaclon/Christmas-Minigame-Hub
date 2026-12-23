@@ -15,12 +15,13 @@
     $("roundLabel").textContent="ROUND "+String(game.round||0).padStart(2,"0");
     $("activeName").textContent=active?active.name:"Waiting for a player…";
     $("questionText").textContent=game.question||"Get ready…";
+    if(gameId==="family-feud")renderFeudBoard(game);
     $("gameInstruction").textContent=copy[gameId]||"Play along and have fun.";
     const ring=$("timerRing"),phase=$("phaseMessage");
     ring.classList.toggle("hidden",!["question","judging"].includes(game.phase));
     phase.className="phase-message";
     if(game.phase==="question"){
-      phase.textContent="GO! GO! GO!";
+      phase.textContent=gameId==="family-feud"?"TIME TO GUESS!":"GO! GO! GO!";
       startTimer(game);
     }else{
       stopTimer();
@@ -33,6 +34,15 @@
     }
     renderScores(players);
   });
+  function renderFeudBoard(game){
+    const board=document.getElementById("feudBoard");if(!board)return;board.replaceChildren();
+    const revealed=game.revealedAnswers||[],answers=game.feudAnswers||[];
+    for(let i=0;i<10;i++){const row=document.createElement("div");row.className="feud-answer"+(revealed.includes(i)?" revealed":"");
+      const n=document.createElement("span");n.className="feud-number";n.textContent=String(i+1).padStart(2,"0");
+      const a=document.createElement("span");a.className="feud-answer-text";a.textContent=revealed.includes(i)&&answers[i]?answers[i].text:"";
+      const pts=document.createElement("b");pts.className="feud-points";pts.textContent=revealed.includes(i)&&answers[i]?answers[i].points:"";
+      row.append(n,a,pts);board.append(row);}
+  }
   function startTimer(game){
     stopTimer();
     const update=()=>{
