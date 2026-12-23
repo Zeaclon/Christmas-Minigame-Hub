@@ -66,6 +66,7 @@ const GAMES = {
     "Name THREE things that make Christmas special."
   ]},
   "family-feud": { name: "Christmas Family Feud", tagline: "Survey says… your family knows absolutely everything.", duration: 30, questions: [] },
+  "christmas-scattergories": { name: "Christmas Scattergories", tagline: "One letter. Ten categories. Think fast.", duration: 60, questions: [] },
   "how-jolly-are-you": { name: "How Jolly Are You?", tagline: "A festive little test of your Christmas spirit.", duration: 0, questions: [] },
   trivia: { name: "Christmas Trivia", tagline: "A little festive knowledge goes a long way.", duration: 15, questions: [
     "In the song, what did my true love give to me on the fifth day of Christmas?",
@@ -75,6 +76,38 @@ const GAMES = {
     "What is the first name of the boy in Home Alone?"
   ]}
 };
+
+const SCATTER_CATEGORIES = [
+  "A Christmas character",
+  "A Christmas food",
+  "A Christmas song or carol",
+  "A Christmas decoration",
+  "A Christmas present",
+  "Something Santa wears",
+  "A place you might visit at Christmas",
+  "Something found in a stocking",
+  "A Christmas movie",
+  "A word that describes Christmas"
+];
+const SCATTER_LETTERS = "ABCDEFGHIJKLMNOPRSTUVWY".split("");
+function scoreScattergories() {
+  const results = {};
+  for (const player of players) {
+    const answers = game.scatterAnswers?.[player.id] || [];
+    results[player.id] = SCATTER_CATEGORIES.map((category, index) => {
+      const answer = String(answers[index] || "").trim();
+      const normalized = answer.toLocaleUpperCase();
+      const valid = normalized.startsWith(game.scatterLetter || "");
+      const points = valid ? [...normalized].filter(char => char === game.scatterLetter).length : 0;
+      return { category, answer, scored: valid && points > 0, points };
+    });
+  }
+  game.scatterResults = results;
+  for (const player of players) {
+    const total = (results[player.id] || []).reduce((sum, item) => sum + item.points, 0);
+    player.score += total;
+  }
+}
 
 const JOLLY_QUESTIONS = [{"points":1,"items":["You are wearing red or green today.","You have said “Merry Christmas” today.","You have been to a Christmas event.","You have eaten a candy cane this month.","You have played Christmas music today.","You have put up Christmas lights.","You have decorated a Christmas tree this year."]},{"points":2,"items":["You are wearing a Christmas accessory.","You have wrapped a present this month.","You have had hot cocoa this month.","You have hung up stockings this year.","You have a real Christmas tree.","You have an advent calendar this year.","You have watched a Christmas movie this week."]},{"points":3,"items":["You have baked cookies this month.","You love winter the best.","You love eggnog.","You have sent out holiday cards this year.","You have a photo of a Christmas tree.","You have attended a Christmas party.","You have a Christmas angel as your profile photo."]},{"points":5,"items":["You have dressed up as Santa or an elf.","You have visited a holiday market this year.","You know all the words to Jingle Bells.","You have made a list for Santa!","You have hosted a holiday party.","You have been on a Christmas train.","You have fulfilled a Christmas wish."]},{"points":10,"items":["You put the Christmas spirit in.","You are found on the reindeer's list.","You have enjoyed a Christmas meal this year.","You have dressed up in your holiday best.","You are a Christmas cookie connoisseur."]}];
 
@@ -147,7 +180,7 @@ function publicPlayer(player) {
   return safe;
 }
 function publicState() {
-  return { jollyQuestions: JOLLY_QUESTIONS, players: players.map(publicPlayer), hostId, game: { ...game, feudCategory: game.id === "family-feud" ? (FEUD_BOARDS[game.feudQuestionNumber || 0]?.category || "") : "", feudTotal: FEUD_BOARDS.length, feudAnswers: game.id === "family-feud" ? (FEUD_BOARDS[game.feudQuestionNumber || 0]?.answers || []).map(([text, points]) => ({text, points})) : [] }, games: Object.entries(GAMES).map(([id, value]) => ({ id, name: value.name, tagline: value.tagline, duration: value.duration })) };
+  return { jollyQuestions: JOLLY_QUESTIONS, players: players.map(publicPlayer), hostId, game: { ...game, feudCategory: game.id === "family-feud" ? (FEUD_BOARDS[game.feudQuestionNumber || 0]?.category || "") : "", feudTotal: FEUD_BOARDS.length, feudAnswers: game.id === "family-feud" ? (FEUD_BOARDS[game.feudQuestionNumber || 0]?.answers || []).map(([text, points]) => ({text, points})) : [], scatterCategories: game.id === "christmas-scattergories" ? SCATTER_CATEGORIES : [], scatterAnswers: game.id === "christmas-scattergories" && game.phase === "reveal" ? (game.scatterAnswers || {}) : undefined, scatterResults: game.id === "christmas-scattergories" && game.phase === "reveal" ? (game.scatterResults || {}) : undefined }, games: Object.entries(GAMES).map(([id, value]) => ({ id, name: value.name, tagline: value.tagline, duration: value.duration })) };
 }
 function broadcast() { io.emit("state:update", publicState()); }
 function findPlayer(socket) { return players.find(p => p.id === socket.data.playerId); }
@@ -212,6 +245,9 @@ function startSelectedGame(gameId) {
     const first = onlinePlayers()[0];
     if (first) { game.activePlayerId=first.id; game.turnIndex=game.turnOrder.indexOf(first.id); game.round=1; game.phase="reading"; game.question=FEUD_BOARDS[0].question; game.duration=30; saveState(); broadcast(); }
     else startTurn();
+  } else if (gameId === "christmas-scattergories") {
+    game.phase = "setup"; game.round = 0; game.duration = 60; game.scatterLetter = null; game.scatterAnswers = {}; game.scatterSubmitted = []; game.scatterResults = {}; game.question = "Get ready for Christmas Scattergories!";
+    saveState(); broadcast();
   } else startTurn();
 }
 function scheduleHostFailover() {
@@ -298,6 +334,39 @@ io.on("connection", socket => {
     if (!requireHost(socket)) return;
     if (!GAMES[gameId]) return socket.emit("action:error", "That game is not available.");
     startSelectedGame(gameId);
+  });
+  socket.on("player:scatter-submit", ({ answers } = {}) => {
+    if (game.status !== "playing" || game.id !== "christmas-scattergories" || game.phase !== "question") return;
+    const player = findPlayer(socket);
+    if (!player) return socket.emit("action:error", "Reconnect before submitting.");
+    if (game.scatterSubmitted?.includes(player.id)) return socket.emit("action:error", "Your answers have already been submitted.");
+    if (!Array.isArray(answers) || answers.length !== SCATTER_CATEGORIES.length || answers.some(value => typeof value !== "string" || value.length > 100)) return socket.emit("action:error", "Please provide an answer for each category.");
+    game.scatterAnswers = game.scatterAnswers || {};
+    game.scatterAnswers[player.id] = answers.map(value => value.trim());
+    game.scatterSubmitted = game.scatterSubmitted || [];
+    game.scatterSubmitted.push(player.id);
+    saveState(); broadcast(); socket.emit("scatter:submitted");
+  });
+  socket.on("host:scatter-start", ({ seconds } = {}) => {
+    if (!requireHost(socket) || game.id !== "christmas-scattergories" || !["setup","reveal"].includes(game.phase)) return;
+    const duration = Number(seconds);
+    if (!Number.isInteger(duration) || duration < 10 || duration > 600) return socket.emit("action:error", "Choose a time between 10 and 600 seconds.");
+    clearTurnTimers();
+    game.round += 1; game.duration = duration;
+    game.scatterLetter = SCATTER_LETTERS[Math.floor(Math.random() * SCATTER_LETTERS.length)];
+    game.scatterAnswers = {}; game.scatterSubmitted = []; game.scatterResults = {};
+    game.phase = "question"; game.question = "Write an answer for every category that starts with " + game.scatterLetter + ".";
+    game.questionStartedAt = Date.now();
+    saveState(); broadcast();
+    turnTimer = setTimeout(() => {
+      if (game.status === "playing" && game.id === "christmas-scattergories" && game.phase === "question") {
+        scoreScattergories(); game.phase = "reveal"; game.questionStartedAt = null; saveState(); broadcast();
+      }
+    }, duration * 1000);
+  });
+  socket.on("host:scatter-reveal-now", () => {
+    if (!requireHost(socket) || game.id !== "christmas-scattergories" || game.phase !== "question") return;
+    clearTurnTimers(); scoreScattergories(); game.phase = "reveal"; game.questionStartedAt = null; saveState(); broadcast();
   });
   socket.on("host:start-timer", () => {
     if (!requireHost(socket) || game.id !== "five-second-rule" || !["reading","judging"].includes(game.phase)) return;
