@@ -9,7 +9,7 @@
   const soundButton=document.createElement("button");
   soundButton.type="button";soundButton.className="game-sound-toggle";soundButton.textContent="🔊 ENABLE TV SOUND";soundButton.setAttribute("aria-pressed","false");
   document.querySelector(".game-top")?.append(soundButton);
-  const soundHint=document.createElement("div");soundHint.className="game-sound-hint";soundHint.textContent="Use the TV remote to select this once. Timer sounds will then play through the TV.";document.querySelector(".game-top")?.append(soundHint);
+  const soundHint=document.createElement("div");soundHint.className="game-sound-hint";soundHint.textContent="The host can enable sound from their phone. If this TV blocks remote audio, select this button once with the TV remote.";document.querySelector(".game-top")?.append(soundHint);
   function enableSound(){
     const Audio=window.AudioContext||window.webkitAudioContext;
     if(!Audio){soundButton.textContent="TV audio unavailable";soundHint.textContent="This TV browser does not support Web Audio.";return;}
@@ -17,6 +17,7 @@
     audioContext.resume().then(()=>{soundEnabled=true;soundButton.textContent="🔊 TV SOUND ON";soundButton.setAttribute("aria-pressed","true");soundHint.textContent="Timer sounds are enabled on this TV.";playTone(660,.16);}).catch(()=>{soundButton.textContent="Tap to enable TV sound";});
   }
   soundButton.addEventListener("click",enableSound);
+  socket.on("tv:sound-enable",()=>{enableSound();});
   function playTone(frequency,duration,delay=0){if(!soundEnabled||!audioContext||audioContext.state!=="running")return;const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();oscillator.type="sine";oscillator.frequency.value=frequency;gain.gain.setValueAtTime(.0001,audioContext.currentTime+delay);gain.gain.exponentialRampToValueAtTime(.2,audioContext.currentTime+delay+.02);gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+delay+duration);oscillator.connect(gain);gain.connect(audioContext.destination);oscillator.start(audioContext.currentTime+delay);oscillator.stop(audioContext.currentTime+delay+duration+.03);}
   function playCue(kind){if(kind==="start"){playTone(523,.18);playTone(659,.18,.18);playTone(784,.28,.36);}else if(kind==="tick"){playTone(988,.12);}else if(kind==="end"){playTone(784,.22);playTone(659,.22,.22);playTone(523,.38,.44);}}
   socket.on("state:update",state=>{
