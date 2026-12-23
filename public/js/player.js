@@ -91,7 +91,7 @@
       $("turnTitle").textContent="Take a seat by the tree.";
       $("turnCopy").textContent="The host will choose a game soon.";
     } else if(game.id==="family-feud" && ["reading","question","judging","complete"].includes(game.phase)){
-      stopCountdown();$("turnTitle").textContent=game.phase==="complete"?"Family Feud complete!":(mine?"You're up — Family Feud":(active?.name||"The family")+"'s turn");
+      stopCountdown();$("turnTitle").textContent=game.phase==="complete"?"Family Feud complete!":(mine?"YOU'RE UP — IT'S YOUR TURN!":(active?.name||"The family")+"'s turn");
       $("turnCopy").textContent=game.question||"";
 
     } else if(game.phase==="reading"){
@@ -110,7 +110,7 @@
       stopCountdown(); $("turnTitle").textContent=game.lastResult?.correct?"Nice one, "+game.lastResult.playerName+"!":"Good try, "+(game.lastResult?.playerName||"team")+"!";
       $("turnCopy").textContent=game.lastResult?.correct?"Point on the board. Next player coming up!":"No point this time. Next player coming up!";
     } else {
-      stopCountdown(); $("turnTitle").textContent="Waiting for players…"; $("turnCopy").textContent="The next turn will begin when someone is back online.";
+      stopCountdown(); $("turnTitle").textContent="Waiting for players…"; $("turnCopy").textContent="The host will move to the next player when everyone is ready.";
     }
     $("hostGameMessage").textContent=game.name?"Now playing: "+game.name:"";
   }
