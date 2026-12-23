@@ -1,1 +1,235 @@
-.tv-lobby{overflow:hidden}.tv-shell{max-width:1600px;min-height:100vh;margin:auto;padding:36px 5vw 22px;display:flex;flex-direction:column;position:relative}.tv-header{display:flex;justify-content:space-between;align-items:center}.brand-mark{font-size:1rem}.brand-star{color:var(--gold);font-size:1.5rem;margin-right:10px}.lobby-grid{flex:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(360px,.75fr);gap:5vw;align-items:center;padding:5vh 0}.welcome-panel{padding:20px 0}.welcome-panel h1{font-size:clamp(4.5rem,8vw,8.5rem);margin:20px 0;line-height:.94}.welcome-copy{font-size:1.2rem;color:#b5cbc4;max-width:510px}.ornament-line{display:flex;gap:25px;color:var(--gold);font-size:1.1rem;margin:34px 0}.join-card{display:flex;align-items:center;justify-content:space-between;gap:28px;max-width:650px;padding:24px 28px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(110deg,rgba(25,72,68,.72),rgba(10,40,49,.74));box-shadow:var(--shadow)}.join-card h2{font:700 2rem "Playfair Display",Georgia,serif;margin:7px 0}.join-card p{color:var(--muted);margin:0;font-size:.92rem}.qr-frame{position:relative;background:white;padding:9px;border-radius:13px;flex:none}.qr-frame img{width:142px;height:142px;display:block}.qr-corner{position:absolute;inset:-5px;border:1px solid rgba(231,200,135,.5);border-radius:16px;pointer-events:none}.join-url{font-size:.8rem;color:#91aaa4;margin:13px 0 0 5px;letter-spacing:.04em}.party-panel{padding:26px 28px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,rgba(19,59,60,.8),rgba(8,34,43,.88));box-shadow:var(--shadow)}.panel-heading{display:flex;justify-content:space-between;align-items:center}.panel-heading h2{font:700 2rem "Playfair Display",Georgia,serif;margin:7px 0 17px}.guest-count{font:700 2rem "Playfair Display",Georgia,serif;color:var(--gold)}.guest-list{min-height:150px;max-height:280px;overflow:auto}.guest-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.guest-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(231,200,135,.12);font-size:1.1rem}.guest-name{flex:1;font-weight:600}.guest-state{font-size:.65rem;letter-spacing:.08em;color:#9cc9a9}.guest-points{color:var(--gold-bright);font-weight:700;font-variant-numeric:tabular-nums}.empty-state{padding:35px 5px;color:var(--muted);font-size:.9rem;line-height:1.6}.leaderboard-block{margin-top:25px;padding-top:20px;border-top:1px solid var(--line)}.panel-heading.compact h3{font:700 1.4rem "Playfair Display",Georgia,serif;margin:6px 0 12px}.panel-heading.compact .eyebrow{font-size:.58rem}.muted{color:var(--muted)}.tv-footer{display:flex;justify-content:space-between;color:#7f9b96;font-size:.58rem;letter-spacing:.16em;padding-top:14px}.snow{position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(3px 3px at 20% 30%,#fff 50%,transparent 60%),radial-gradient(2px 2px at 70% 60%,#fff 50%,transparent 60%),radial-gradient(3px 3px at 88% 18%,#fff 50%,transparent 60%),radial-gradient(2px 2px at 42% 82%,#fff 50%,transparent 60%);background-size:240px 240px,190px 190px,280px 280px,220px 220px;animation:snowfall 22s linear infinite}@keyframes snowfall{to{background-position:0 240px,0 190px,0 280px,0 220px}}@media(max-width:900px){.tv-shell{padding:25px 4vw}.lobby-grid{grid-template-columns:1fr;gap:25px;padding:5vh 0}.welcome-panel h1{font-size:5rem}.party-panel{max-width:none}.guest-list{max-height:180px}}@media(max-width:520px){.join-card{padding:18px;gap:14px}.qr-frame img{width:104px;height:104px}.join-card h2{font-size:1.45rem}.tv-footer{font-size:.48rem}}
+.tv-lobby {
+  overflow:hidden
+}
+.tv-shell {
+  max-width:1600px;
+  min-height:100vh;
+  margin:auto;
+  padding:36px 5vw 22px;
+  display:flex;
+  flex-direction:column;
+  position:relative
+}
+.tv-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center
+}
+.brand-mark {
+  font-size:1rem
+}
+.brand-star {
+  color:var(--gold);
+  font-size:1.5rem;
+  margin-right:10px
+}
+.lobby-grid {
+  flex:1;
+  display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(360px,.75fr);
+  gap:5vw;
+  align-items:center;
+  padding:5vh 0
+}
+.welcome-panel {
+  padding:20px 0
+}
+.welcome-panel h1 {
+  font-size:clamp(4.5rem,8vw,8.5rem);
+  margin:20px 0;
+  line-height:.94
+}
+.welcome-copy {
+  font-size:1.2rem;
+  color:#b5cbc4;
+  max-width:510px
+}
+.ornament-line {
+  display:flex;
+  gap:25px;
+  color:var(--gold);
+  font-size:1.1rem;
+  margin:34px 0
+}
+.join-card {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:28px;
+  max-width:650px;
+  padding:24px 28px;
+  border:1px solid var(--line);
+  border-radius:20px;
+  background:linear-gradient(110deg,rgba(25,72,68,.72),rgba(10,40,49,.74));
+  box-shadow:var(--shadow)
+}
+.join-card h2 {
+  font:700 2rem "Playfair Display",Georgia,serif;
+  margin:7px 0
+}
+.join-card p {
+  color:var(--muted);
+  margin:0;
+  font-size:.92rem
+}
+.qr-frame {
+  position:relative;
+  background:white;
+  padding:9px;
+  border-radius:13px;
+  flex:none
+}
+.qr-frame img {
+  width:142px;
+  height:142px;
+  display:block
+}
+.qr-corner {
+  position:absolute;
+  inset:-5px;
+  border:1px solid rgba(231,200,135,.5);
+  border-radius:16px;
+  pointer-events:none
+}
+.join-url {
+  font-size:.8rem;
+  color:#91aaa4;
+  margin:13px 0 0 5px;
+  letter-spacing:.04em
+}
+.party-panel {
+  padding:26px 28px;
+  border:1px solid var(--line);
+  border-radius:22px;
+  background:linear-gradient(145deg,rgba(19,59,60,.8),rgba(8,34,43,.88));
+  box-shadow:var(--shadow)
+}
+.panel-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center
+}
+.panel-heading h2 {
+  font:700 2rem "Playfair Display",Georgia,serif;
+  margin:7px 0 17px
+}
+.guest-count {
+  font:700 2rem "Playfair Display",Georgia,serif;
+  color:var(--gold)
+}
+.guest-list {
+  min-height:150px;
+  max-height:280px;
+  overflow:auto
+}
+.guest-row {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 0;
+  border-bottom:1px solid var(--line)
+}
+.guest-avatar {
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:rgba(231,200,135,.12);
+  font-size:1.1rem
+}
+.guest-name {
+  flex:1;
+  font-weight:600
+}
+.guest-state {
+  font-size:.65rem;
+  letter-spacing:.08em;
+  color:#9cc9a9
+}
+.guest-points {
+  color:var(--gold-bright);
+  font-weight:700;
+  font-variant-numeric:tabular-nums
+}
+.empty-state {
+  padding:35px 5px;
+  color:var(--muted);
+  font-size:.9rem;
+  line-height:1.6
+}
+.leaderboard-block {
+  margin-top:25px;
+  padding-top:20px;
+  border-top:1px solid var(--line)
+}
+.panel-heading.compact h3 {
+  font:700 1.4rem "Playfair Display",Georgia,serif;
+  margin:6px 0 12px
+}
+.panel-heading.compact .eyebrow {
+  font-size:.58rem
+}
+.muted {
+  color:var(--muted)
+}
+.tv-footer {
+  display:flex;
+  justify-content:space-between;
+  color:#7f9b96;
+  font-size:.58rem;
+  letter-spacing:.16em;
+  padding-top:14px
+}
+.snow {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.42;
+  background-image:radial-gradient(7px 7px at 20% 30%,#fff 48%,transparent 62%),radial-gradient(5px 5px at 70% 60%,#fff 48%,transparent 62%),radial-gradient(8px 8px at 88% 18%,#fff 48%,transparent 62%),radial-gradient(5px 5px at 42% 82%,#fff 48%,transparent 62%),radial-gradient(6px 6px at 12% 72%,#fff 48%,transparent 62%),radial-gradient(4px 4px at 58% 12%,#fff 48%,transparent 62%);
+  background-size:240px 240px,190px 190px,280px 280px,220px 220px,310px 310px,170px 170px;
+  animation:snowfall 18s linear infinite
+}
+@keyframes snowfall {
+  to {
+  background-position:0 240px,0 190px,0 280px,0 220px,0 310px,0 170px
+}
+
+}
+@media(max-width:900px) {
+  .tv-shell {
+  padding:25px 4vw
+}
+.lobby-grid {
+  grid-template-columns:1fr;
+  gap:25px;
+  padding:5vh 0
+}
+.welcome-panel h1 {
+  font-size:5rem
+}
+.party-panel {
+  max-width:none
+}
+.guest-list {
+  max-height:180px
+}
+
+}
+@media(max-width:520px) {
+  .join-card {
+  padding:18px;
+  gap:14px
+}
+.qr-frame img {
+  width:104px;
+  height:104px
+}
+.join-card h2 {
+  font-size:1.45rem
+}
+.tv-footer {
+  font-size:.48rem
+}
+
+}
