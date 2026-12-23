@@ -5,7 +5,6 @@
     "five-second-rule":"Name three things before the five-second countdown reaches zero.",
     "family-feud":"Think like the family. The host will award the point for a top answer.",
     "trivia":"Say your answer out loud. The host will decide if it's correct.",
-    "charades":"Act it out for the room. No words, just big Christmas energy."
   };
   socket.on("state:update",state=>{
     latest=state;const game=state.game||{};
