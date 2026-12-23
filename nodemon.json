@@ -1,0 +1,10 @@
+
+{
+  "watch": ["index.js", "public"],
+  "ext": "js,json,html,css",
+  "ignore": [
+    "node_modules/**",
+    "data/**",
+    "package-lock.json"
+  ]
+}
