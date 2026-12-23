@@ -2,7 +2,7 @@
   const socket = io();
   const $ = id => document.getElementById(id);
   const TOKEN_KEY = "christmasLiveToken";
-  let me = null, state = null, timerInterval = null, scatterTimerInterval = null;
+  let me = null, state = null, timerInterval = null, scatterTimerInterval = null, previousActivePlayerId = null;
   socket.on("connect", () => { const token=localStorage.getItem(TOKEN_KEY); if(token) socket.emit("player:resume",token); });
   socket.on("player:resume-failed", () => { localStorage.removeItem(TOKEN_KEY); me=null; showJoin(); });
   let selectedAvatar = "🎄";
@@ -83,6 +83,9 @@
     const active=players.find(p=>p.id===game.activePlayerId);
     const mine=active&&me&&active.id===me.id;
     const panel=$("turnPanel"), timer=$("phoneTimer");
+    panel.classList.toggle("active-turn",Boolean(mine&&game.status==="playing"));
+    if(mine&&previousActivePlayerId!==game.activePlayerId&&game.status==="playing") { try { navigator.vibrate?.([180,80,180]); } catch {} }
+    previousActivePlayerId=game.activePlayerId||null;
     timer.classList.add("hidden");
     if(game.status!=="playing"){
       $("turnTitle").textContent="Take a seat by the tree.";
@@ -95,7 +98,7 @@
       stopCountdown();$("turnTitle").textContent=mine?"You're up — get ready!":"It's "+(active?.name||"someone")+"'s turn";
       $("turnCopy").textContent=(game.question||"")+" The host will start the timer when ready.";
     } else if(game.phase==="question"){
-      $("turnTitle").textContent=mine?"You're up!":"It's "+(active?.name||"someone")+"'s turn";
+      $("turnTitle").textContent=mine?"YOU'RE UP — IT'S YOUR TURN!":"It's "+(active?.name||"someone")+"'s turn";
       $("turnCopy").textContent=game.question||"Get ready…";
       if(mine){
         timer.classList.remove("hidden"); startCountdown(game);
