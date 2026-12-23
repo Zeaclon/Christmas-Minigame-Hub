@@ -3,8 +3,7 @@
   const $ = id => document.getElementById(id);
   const TOKEN_KEY = "christmasLiveToken";
   let me = null, state = null, timerInterval = null;
-  const token = localStorage.getItem(TOKEN_KEY);
-  socket.on("connect", () => { if (token) socket.emit("player:resume", token); });
+  socket.on("connect", () => { const token=localStorage.getItem(TOKEN_KEY); if(token) socket.emit("player:resume",token); });
   socket.on("player:resume-failed", () => { localStorage.removeItem(TOKEN_KEY); me=null; showJoin(); });
   $("joinForm").addEventListener("submit", event => {
     event.preventDefault();
