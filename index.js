@@ -49,24 +49,17 @@ const GAMES = {
     "Name THREE words that describe Christmas morning."
   ]},
   "family-feud": { name: "Christmas Family Feud", tagline: "Survey says… your family knows absolutely everything.", duration: 30, questions: [] },
+  "how-jolly-are-you": { name: "How Jolly Are You?", tagline: "A festive little test of your Christmas spirit.", duration: 0, questions: [] },
   trivia: { name: "Christmas Trivia", tagline: "A little festive knowledge goes a long way.", duration: 15, questions: [
     "In the song, what did my true love give to me on the fifth day of Christmas?",
     "Which reindeer is famous for having a glowing red nose?",
     "What is the name of the snowman in the classic Christmas song?",
     "Which country is widely associated with the modern Christmas tree tradition?",
     "What is the first name of the boy in Home Alone?"
-  ]},
-  charades: { name: "Christmas Charades", tagline: "Less talking. More dramatic festive acting.", duration: 45, questions: [
-    "Act out building a snowman.",
-    "Act out Santa getting stuck in a chimney.",
-    "Act out opening the present you absolutely did not want.",
-    "Act out a reindeer taking flight.",
-    "Act out trying to untangle Christmas lights.",
-    "Act out eating far too much Christmas lunch."
   ]}
 };
 
-const FEUD_BOARDS = [
+const JOLLY_QUESTIONS = [{"points":1,"items":["You are wearing red or green today.","You have said “Merry Christmas” today.","You have been to a Christmas event.","You have eaten a candy cane this month.","You have played Christmas music today.","You have put up Christmas lights.","You have decorated a Christmas tree this year."]},{"points":2,"items":["You are wearing a Christmas accessory.","You have wrapped a present this month.","You have had hot cocoa this month.","You have hung up stockings this year.","You have a real Christmas tree.","You have an advent calendar this year.","You have watched a Christmas movie this week."]},{"points":3,"items":["You have baked cookies this month.","You love winter the best.","You love eggnog.","You have sent out holiday cards this year.","You have a photo of a Christmas tree.","You have attended a Christmas party.","You have a Christmas angel as your profile photo."]},{"points":5,"items":["You have dressed up as Santa or an elf.","You have visited a holiday market this year.","You know all the words to Jingle Bells.","You have made a list for Santa!","You have hosted a holiday party.","You have been on a Christmas train.","You have fulfilled a Christmas wish."]},{"points":10,"items":["You put the Christmas spirit in.","You are found on the reindeer's list.","You have enjoyed a Christmas meal this year.","You have dressed up in your holiday best.","You are a Christmas cookie connoisseur."]}];\n\nconst FEUD_BOARDS = [
 {question:"Name something people forget to buy for Christmas lunch.",answers:[["Ice",24],["Prawns",18],["Dessert",14],["Drinks",12],["Bread",9],["Salad",7],["Sauces",6],["Crackers",4],["Batteries",3],["Serviettes",3]]},
 {question:"Name a food that divides the family at Christmas.",answers:[["Pavlova",22],["Fruit cake",17],["Christmas pudding",15],["Ham",12],["Seafood",10],["Brussels sprouts",7],["Turkey",6],["Mince pies",4],["Potato salad",4],["Ambrosia",3]]},
 {question:"Name something you might find in a Christmas cracker.",answers:[["Bad joke",25],["Paper hat",22],["Small toy",16],["Trivia",10],["Mini puzzle",8],["Keyring",6],["Whistle",5],["Notepad",3],["Plastic ring",3],["Confetti",2]]},
@@ -146,7 +139,7 @@ function publicPlayer(player) {
   return safe;
 }
 function publicState() {
-  return { players: players.map(publicPlayer), hostId, game: { ...game, feudAnswers: game.id === "family-feud" ? (FEUD_BOARDS[game.feudQuestionNumber || 0]?.answers || []).map(([text, points]) => ({text, points})) : [] }, games: Object.entries(GAMES).map(([id, value]) => ({ id, name: value.name, tagline: value.tagline, duration: value.duration })) };
+  return { jollyQuestions: JOLLY_QUESTIONS, players: players.map(publicPlayer), hostId, game: { ...game, feudAnswers: game.id === "family-feud" ? (FEUD_BOARDS[game.feudQuestionNumber || 0]?.answers || []).map(([text, points]) => ({text, points})) : [] }, games: Object.entries(GAMES).map(([id, value]) => ({ id, name: value.name, tagline: value.tagline, duration: value.duration })) };
 }
 function broadcast() { io.emit("state:update", publicState()); }
 function findPlayer(socket) { return players.find(p => p.id === socket.data.playerId); }
@@ -203,7 +196,7 @@ function startTurn() {
 function startSelectedGame(gameId) {
   clearTurnTimers();
   game = { ...newGame(), status: "playing", id: gameId, name: GAMES[gameId].name, phase: "question", round: 0, turnOrder: onlinePlayers().map(p => p.id), turnIndex: -1, duration: GAMES[gameId].duration };
-  if (gameId === "family-feud") {
+  if (gameId === "how-jolly-are-you") {\n    game.phase = "jolly"; game.jollySubmitted = []; game.jollyScores = {}; game.activePlayerId = null; game.question = "How Jolly Are You?"; saveState(); broadcast(); return;\n  }\n  if (gameId === "family-feud") {
     game.feudQuestionNumber = 0; game.revealedAnswers = [];
     const first = onlinePlayers()[0];
     if (first) { game.activePlayerId=first.id; game.turnIndex=game.turnOrder.indexOf(first.id); game.round=1; game.phase="reading"; game.question=FEUD_BOARDS[0].question; game.duration=30; saveState(); broadcast(); }
@@ -275,7 +268,7 @@ io.on("connection", socket => {
     player.name = nextName; player.avatar = avatar;
     saveState(); broadcast(); socket.emit("profile:saved");
   });
-  socket.on("host:transfer", ({ playerId } = {}) => {
+  socket.on("player:jolly-submit", ({ answers } = {}) => {\n    if (game.status !== "playing" || game.id !== "how-jolly-are-you") return;\n    const player = findPlayer(socket); if (!player) return socket.emit("action:error", "Reconnect before submitting.");\n    game.jollySubmitted = game.jollySubmitted || []; if (game.jollySubmitted.includes(player.id)) return socket.emit("action:error", "You have already submitted your jolly score.");\n    if (!Array.isArray(answers) || answers.length !== JOLLY_QUESTIONS.reduce((n, group) => n + group.items.length, 0) || answers.some(value => typeof value !== "boolean")) return socket.emit("action:error", "Please answer every statement before submitting.");\n    let total = 0, cursor = 0; for (const group of JOLLY_QUESTIONS) for (const item of group.items) { if (answers[cursor++]) total += group.points; }\n    game.jollySubmitted.push(player.id); game.jollyScores = game.jollyScores || {}; game.jollyScores[player.id] = total; player.score += total;\n    saveState(); broadcast(); socket.emit("jolly:submitted", { points: total });\n  });\n  socket.on("host:transfer", ({ playerId } = {}) => {
     if (!requireHost(socket)) return;
     const target = players.find(p => p.id === playerId && p.online);
     if (!target) return socket.emit("action:error", "That player is not connected.");
