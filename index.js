@@ -48,13 +48,7 @@ const GAMES = {
     "Name THREE things you would not want to find in your Christmas pudding.",
     "Name THREE words that describe Christmas morning."
   ]},
-  "family-feud": { name: "Christmas Family Feud", tagline: "Survey says… your family knows absolutely everything.", duration: 20, questions: [
-    "Name something people forget to buy for Christmas lunch.",
-    "Name a food that divides the family at Christmas.",
-    "Name something you might find in a Christmas cracker.",
-    "Name a reason someone arrives late to Christmas lunch.",
-    "Name something Australians do on Christmas Day."
-  ]},
+  "family-feud": { name: "Christmas Family Feud", tagline: "Survey says… your family knows absolutely everything.", duration: 30, questions: [] },
   trivia: { name: "Christmas Trivia", tagline: "A little festive knowledge goes a long way.", duration: 15, questions: [
     "In the song, what did my true love give to me on the fifth day of Christmas?",
     "Which reindeer is famous for having a glowing red nose?",
@@ -72,8 +66,20 @@ const GAMES = {
   ]}
 };
 
+const FEUD_BOARDS = [
+{question:"Name something people forget to buy for Christmas lunch.",answers:[["Ice",24],["Prawns",18],["Dessert",14],["Drinks",12],["Bread",9],["Salad",7],["Sauces",6],["Crackers",4],["Batteries",3],["Serviettes",3]]},
+{question:"Name a food that divides the family at Christmas.",answers:[["Pavlova",22],["Fruit cake",17],["Christmas pudding",15],["Ham",12],["Seafood",10],["Brussels sprouts",7],["Turkey",6],["Mince pies",4],["Potato salad",4],["Ambrosia",3]]},
+{question:"Name something you might find in a Christmas cracker.",answers:[["Bad joke",25],["Paper hat",22],["Small toy",16],["Trivia",10],["Mini puzzle",8],["Keyring",6],["Whistle",5],["Notepad",3],["Plastic ring",3],["Confetti",2]]},
+{question:"Name a reason someone arrives late to Christmas lunch.",answers:[["Traffic",24],["Getting ready",19],["Forgot something",14],["Kids weren't ready",12],["Stopped for ice",9],["Wrong address",7],["Pet escaped",5],["Work",4],["Car trouble",3],["Lost track of time",3]]},
+{question:"Name something Australians do on Christmas Day.",answers:[["Eat a big lunch",23],["Swim",18],["Open presents",16],["Have a BBQ",12],["Go to the beach",10],["Watch cricket",7],["See family",5],["Play games",4],["Have a nap",3],["Eat pavlova",2]]},
+{question:"Name something that melts on an Australian Christmas Day.",answers:[["Ice",24],["Ice cream",20],["Chocolate",16],["Cheese",10],["Pavlova",8],["Make-up",6],["Candles",5],["The kids",4],["Patience",4],["Chocolate Santa",3]]},
+{question:"Name something you hear at Christmas lunch.",answers:[["Merry Christmas",22],["Kids shouting",18],["Grace",14],["The cricket",12],["Bad cracker joke",10],["Plates clattering",8],["Carols",6],["Where's the gravy?",4],["Dad snoring",3],["Laughter",3]]},
+{question:"Name a present people pretend to like.",answers:[["Socks",22],["Perfume",17],["Novelty mug",14],["Gift card",12],["Chocolate",10],["Calendar",7],["Clothes",6],["Fruit cake",5],["Book",4],["Ornament",3]]},
+{question:"Name something that causes Christmas Day arguments.",answers:[["Politics",22],["Cooking",17],["Air-con",14],["Where to sit",12],["Kids fighting",10],["Schedule",8],["Gift expectations",6],["Music",4],["Game rules",4],["Last prawn",3]]},
+{question:"Name something Santa might need for an Australian summer.",answers:[["Sunscreen",22],["Thongs",18],["Sunglasses",15],["Fan",12],["Shorts",10],["Cold drink",8],["Surfboard",5],["Hat",4],["Insect repellent",3],["Beach towel",3]]}
+];
 function newGame() {
-  return { status: "lobby", id: null, name: null, phase: "lobby", round: 0, activePlayerId: null, question: null, questionIndex: null, questionStartedAt: null, duration: 5, turnOrder: [], turnIndex: -1, usedQuestions: [], lastResult: null };
+  return { status: "lobby", id: null, name: null, phase: "lobby", round: 0, activePlayerId: null, question: null, questionIndex: null, questionStartedAt: null, duration: 5, turnOrder: [], turnIndex: -1, usedQuestions: [], lastResult: null, revealedAnswers: [], feudQuestionNumber: 0 };
 }
 function loadState() {
   try {
@@ -140,7 +146,7 @@ function publicPlayer(player) {
   return safe;
 }
 function publicState() {
-  return { players: players.map(publicPlayer), hostId, game, games: Object.entries(GAMES).map(([id, value]) => ({ id, name: value.name, tagline: value.tagline, duration: value.duration })) };
+  return { players: players.map(publicPlayer), hostId, game: { ...game, feudAnswers: game.id === "family-feud" ? (FEUD_BOARDS[game.feudQuestionNumber || 0]?.answers || []).map(([text, points]) => ({text, points})) : [] }, games: Object.entries(GAMES).map(([id, value]) => ({ id, name: value.name, tagline: value.tagline, duration: value.duration })) };
 }
 function broadcast() { io.emit("state:update", publicState()); }
 function findPlayer(socket) { return players.find(p => p.id === socket.data.playerId); }
@@ -202,7 +208,12 @@ function startTurn() {
 function startSelectedGame(gameId) {
   clearTurnTimers();
   game = { ...newGame(), status: "playing", id: gameId, name: GAMES[gameId].name, phase: "question", round: 0, turnOrder: onlinePlayers().map(p => p.id), turnIndex: -1, duration: GAMES[gameId].duration };
-  startTurn();
+  if (gameId === "family-feud") {
+    game.feudQuestionNumber = 0; game.revealedAnswers = [];
+    const first = onlinePlayers()[0];
+    if (first) { game.activePlayerId=first.id; game.round=1; game.phase="reading"; game.question=FEUD_BOARDS[0].question; game.duration=30; saveState(); broadcast(); }
+    else startTurn();
+  } else startTurn();
 }
 function scheduleHostFailover() {
   if (hostDisconnectTimer || !hostId || !onlinePlayers().length || players.find(p => p.id === hostId)?.online) return;
@@ -269,6 +280,36 @@ io.on("connection", socket => {
     if (!GAMES[gameId]) return socket.emit("action:error", "That game is not available.");
     startSelectedGame(gameId);
   });
+  socket.on("host:feud-start-timer", () => {
+    if (!requireHost(socket) || game.id!=="family-feud" || !["reading","judging"].includes(game.phase)) return;
+    clearTurnTimers(); game.phase="question"; game.questionStartedAt=Date.now(); game.duration=30; saveState(); broadcast();
+    turnTimer=setTimeout(()=>{if(game.status==="playing"&&game.phase==="question"){game.phase="judging";game.questionStartedAt=null;saveState();broadcast();}},30000);
+  });
+  socket.on("host:feud-reset-timer", () => {
+    if (!requireHost(socket) || game.id!=="family-feud") return;
+    clearTurnTimers(); game.phase="question"; game.questionStartedAt=Date.now(); game.duration=30; saveState(); broadcast();
+    turnTimer=setTimeout(()=>{if(game.status==="playing"&&game.phase==="question"){game.phase="judging";game.questionStartedAt=null;saveState();broadcast();}},30000);
+  });
+  socket.on("host:feud-reveal", ({answerIndex}={}) => {
+    if(!requireHost(socket)||game.id!=="family-feud"||!Number.isInteger(answerIndex))return;
+    const answers=FEUD_BOARDS[game.feudQuestionNumber||0].answers;
+    if(answerIndex<0||answerIndex>=10||game.revealedAnswers.includes(answerIndex))return;
+    game.revealedAnswers.push(answerIndex);const player=players.find(p=>p.id===game.activePlayerId);
+    if(player)player.score+=answers[answerIndex][1];saveState();broadcast();
+  });
+  socket.on("host:feud-pass", () => {
+    if(!requireHost(socket)||game.id!=="family-feud")return;clearTurnTimers();
+    const order=game.turnOrder||[];let found=null;
+    for(let step=1;step<=order.length;step++){const index=(game.turnIndex+step)%order.length;const candidate=players.find(p=>p.id===order[index]&&p.online);if(candidate){game.turnIndex=index;found=candidate;break;}}
+    game.activePlayerId=found?.id||null;game.phase=found?"reading":"paused";game.questionStartedAt=null;if(found)game.round++;saveState();broadcast();
+  });
+  socket.on("host:feud-next-question", () => {
+    if(!requireHost(socket)||game.id!=="family-feud")return;clearTurnTimers();const next=(game.feudQuestionNumber||0)+1;
+    if(next>=10){game.phase="complete";game.activePlayerId=null;game.questionStartedAt=null;saveState();broadcast();return;}
+    game.feudQuestionNumber=next;game.revealedAnswers=[];game.question=FEUD_BOARDS[next].question;game.phase="reading";game.questionStartedAt=null;
+    const current=players.find(p=>p.id===game.activePlayerId&&p.online);if(!current){const p=onlinePlayers()[0];game.activePlayerId=p?.id||null;if(p)game.turnIndex=game.turnOrder.indexOf(p.id);}
+    saveState();broadcast();
+  });
   socket.on("host:judge", ({ correct } = {}) => {
     if (!requireHost(socket) || game.phase !== "judging") return;
     const player = players.find(p => p.id === game.activePlayerId);
@@ -279,7 +320,7 @@ io.on("connection", socket => {
     saveState(); broadcast();
     nextTurnTimer = setTimeout(startTurn, 1800);
   });
-  socket.on("host:next-turn", () => { if (requireHost(socket) && game.status === "playing") startTurn(); });
+  socket.on("host:next-turn", () => { if (requireHost(socket) && game.status === "playing" && game.id !== "family-feud") startTurn(); });
   socket.on("host:return-lobby", () => {
     if (!requireHost(socket)) return;
     clearTurnTimers(); game = newGame(); saveState(); broadcast();
