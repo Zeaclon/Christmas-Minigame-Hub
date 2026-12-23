@@ -264,6 +264,17 @@ io.on("connection", socket => {
     if (!hostId) hostId = player.id;
     attachPlayer(socket, player);
   });
+  socket.on("player:edit-profile", ({ name, avatar } = {}) => {
+    const player = findPlayer(socket);
+    if (!player) return socket.emit("action:error", "Reconnect before editing your profile.");
+    const nextName = String(name || "").trim().slice(0, 24);
+    const allowedAvatars = ["🎄","🎅","🤶","🦌","⛄","❄️","🎁","🔔","⭐","🍪","🧦","🛷","🐧","🐨","🦘","🍉","🦩","🐶","🐱","🦊","🐻","🐸","🦄","👑"];
+    if (!nextName) return socket.emit("action:error", "Your name cannot be empty.");
+    if (players.some(p => p.id !== player.id && p.name.trim().toLowerCase() === nextName.toLowerCase())) return socket.emit("action:error", '"' + nextName + '" is already taken. Try another name.');
+    if (typeof avatar !== "string" || !allowedAvatars.includes(avatar)) return socket.emit("action:error", "Choose one of the available avatars.");
+    player.name = nextName; player.avatar = avatar;
+    saveState(); broadcast(); socket.emit("profile:saved");
+  });
   socket.on("host:transfer", ({ playerId } = {}) => {
     if (!requireHost(socket)) return;
     const target = players.find(p => p.id === playerId && p.online);
