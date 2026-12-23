@@ -116,6 +116,8 @@ function removeDuplicateNames() {
 }
 removeDuplicateNames();
 players.forEach(player => { player.online = false; });
+// A process restart cannot resume an in-flight countdown. Pause safely until a player reconnects.
+if (game.status === "playing") { game.phase = "paused"; game.activePlayerId = null; game.questionStartedAt = null; }
 
 function saveState() {
   try {
@@ -252,6 +254,7 @@ io.on("connection", socket => {
     if (players.some(p => p.name.trim().toLowerCase() === name.toLowerCase())) return socket.emit("player:error", '"' + name + '" is already in the party. Try a different name.');
     const player = { id: crypto.randomUUID(), token: crypto.randomBytes(32).toString("hex"), name, avatar: "🎄", team: null, score: 0, wins: 0, online: true, createdAt: Date.now(), lastSeen: Date.now() };
     players.push(player);
+    if (game.status === "playing" && Array.isArray(game.turnOrder)) game.turnOrder.push(player.id);
     if (!hostId) hostId = player.id;
     attachPlayer(socket, player);
   });
