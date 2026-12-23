@@ -98,7 +98,7 @@ function scoreScattergories() {
       const answer = String(answers[index] || "").trim();
       const normalized = answer.toLocaleUpperCase();
       const valid = normalized.startsWith(game.scatterLetter || "");
-      const points = valid ? [...normalized].filter(char => char === game.scatterLetter).length : 0;
+      const points = valid ? normalized.split(/\\s+/).filter(word => word.replace(/^[^A-Z]+/, "").startsWith(game.scatterLetter)).length : 0;
       return { category, answer, scored: valid && points > 0, points };
     });
   }
